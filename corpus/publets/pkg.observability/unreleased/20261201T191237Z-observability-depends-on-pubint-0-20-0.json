@@ -1,4 +1,0 @@
-{
-  "category": "changed",
-  "change": "observability depends on pubint 0.20.0, integrations' name on PyPI, in place of integrations 0.19.0: a package installed beside it no longer gets the integrations package twice, under two names"
-}
