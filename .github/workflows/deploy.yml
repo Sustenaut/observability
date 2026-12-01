@@ -15,7 +15,7 @@ name: deploy
 on:
   # Once CI (main.yml) has passed on a merge to main, never beside it; k8s-deploy's
   # ready job also waits for the integrations check on that commit.
-  workflow_run: { workflows: [main], types: [completed], branches: [main] }
+  workflow_run: { workflows: [ci], types: [completed], branches: [main] }
   workflow_dispatch:
 
 permissions:
@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   deploy:
-    uses: Sustenaut/pubdeploy/.github/workflows/k8s-deploy.yml@fc34f05c790732a1ea831d896e557e9f816cba50 # v0.5.0
+    uses: Sustenaut/pubdeploy/.github/workflows/k8s-deploy.yml@69abbd6516d4bc3258ac81965d138f3d883382d8 # v0.12.0
     with:
       image: ghcr.io/sustenaut/observability
       deploys: k8s observability DEPLOY_OBSERVABILITY

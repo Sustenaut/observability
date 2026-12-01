@@ -3,7 +3,9 @@
   "bin": "observability",
   "ci": {
     "language": "python",
-    "release": {}
+    "release": {
+      "pubrel": "0.9.1"
+    }
   },
   "protect": {
     "checks": [
@@ -74,7 +76,18 @@
     "terraform": "https://storage.sustenaut.eu/terraform"
   },
   "deploy": {
-    "providers": [{"distribution": "pubdeploy", "wheel": "https://github.com/Sustenaut/pubdeploy/releases/download/v0.5.2/pubdeploy-0.5.2-py3-none-any.whl", "sha256": "d783284288181f025e11d64505c1a28cf52ba24231d5309e03d1073914cfa457"}, {"distribution": "pubsec", "wheel": "https://github.com/Sustenaut/pubsec/releases/download/v0.3.0/pubsec-0.3.0-py3-none-any.whl", "sha256": "a9036c741e29098cdd04baf64c7873e0ff1dd6e7bde12e9671a3940370724e18"}],
+    "providers": [
+      {
+        "distribution": "pubdeploy",
+        "wheel": "https://github.com/Sustenaut/pubdeploy/releases/download/v0.12.0/pubdeploy-0.12.0-py3-none-any.whl",
+        "sha256": "6a3d9995e370b1117a1877114fb0d25e2fe922f8118667d689d9d0ac87b67c74"
+      },
+      {
+        "distribution": "pubsec",
+        "wheel": "https://github.com/Sustenaut/pubsec/releases/download/v0.6.0/pubsec-0.6.0-py3-none-any.whl",
+        "sha256": "4fbc536063c635c7cf86543ee15da625bf9f6da3114502674d4983964ff245e6"
+      }
+    ],
     "namespace": "observability",
     "host": "observability.sustenaut.eu",
     "workflow": "deploy.yml",
