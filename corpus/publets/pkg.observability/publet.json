@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.6.0 is released as v0.6.0 from commit 7666e63bfe5051a33b4b4ec94cf6313e81b1497c.",
+      "content": "observability 0.7.0 is released as v0.7.0 from commit 767c3a052fb1e3cfbbc3485bffb7c4dd6f155545.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.6.0",
+            "0.7.0",
             "",
             "",
-            "v0.6.0",
-            "7666e63bfe5051a33b4b4ec94cf6313e81b1497c"
+            "v0.7.0",
+            "767c3a052fb1e3cfbbc3485bffb7c4dd6f155545"
           ]
         ]
       },
-      "scope": "the published release v0.6.0 of observability",
+      "scope": "the published release v0.7.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "7666e63bfe5051a33b4b4ec94cf6313e81b1497c"
+          "revision": "767c3a052fb1e3cfbbc3485bffb7c4dd6f155545"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.6.0 was released on 2026-12-01 from commit 7666e63bfe5051a33b4b4ec94cf6313e81b1497c with these changes.",
+      "content": "observability 0.7.0 was released on 2026-12-01 from commit 767c3a052fb1e3cfbbc3485bffb7c4dd6f155545 with these changes.",
       "data": {
         "columns": [
           {
@@ -57,19 +57,23 @@
         ],
         "rows": [
           [
+            "internal",
+            "Move to the latest pub* releases"
+          ],
+          [
             "changed",
-            "The evaluator takes integrations 0.19.0 (from 0.14.3), so a package that takes observability[evaluator] can use its heartbeat metric"
+            "observability depends on pubint 0.20.0, integrations' name on PyPI, in place of integrations 0.19.0: a package installed beside it no longer gets the integrations package twice, under two names"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.6.0 of observability",
+      "scope": "the published release v0.7.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "7666e63bfe5051a33b4b4ec94cf6313e81b1497c"
+          "revision": "767c3a052fb1e3cfbbc3485bffb7c4dd6f155545"
         }
       ]
     }
