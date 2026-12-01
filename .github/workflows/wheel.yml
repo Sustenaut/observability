@@ -9,7 +9,7 @@ name: wheel
 
 on:
   workflow_run:
-    workflows: [main]
+    workflows: [ci]
     types: [completed]
     branches: [main]
   workflow_dispatch:
