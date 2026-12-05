@@ -4,6 +4,6 @@
 # `pubrules bump` moves neither file: move integrations here with pyproject.toml's evaluator extra
 # and tests/requirements.txt (tests/steps/test_cli.py checks the three name one wheel).
 pyyaml==6.0.3
-pubint[github-app,storage-sink] @ https://github.com/Sustenaut/integrations/releases/download/v0.20.0/pubint-0.20.0-py3-none-any.whl
+pubint[github-app,storage-sink] @ https://github.com/Sustenaut/integrations/releases/download/v0.23.2/pubint-0.23.2-py3-none-any.whl
 fastapi==0.142.2
 uvicorn==0.54.0
