@@ -19,7 +19,7 @@ dependencies = []
 # storage-sink brings fastavro, for the signal files).
 evaluator = [
   "pyyaml",
-  "pubint[github-app,storage-sink] @ https://github.com/Sustenaut/integrations/releases/download/v0.20.0/pubint-0.20.0-py3-none-any.whl",
+  "pubint[github-app,storage-sink] @ https://github.com/Sustenaut/integrations/releases/download/v0.23.6/pubint-0.23.6-py3-none-any.whl",
 ]
 # The trends page, served behind the team sign-in: a web app over the evaluator's reads.
 page = ["fastapi", "uvicorn"]
