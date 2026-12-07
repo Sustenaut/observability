@@ -16,11 +16,11 @@ pyyaml==6.0.3
 # The evaluator calls BigQuery and storage through the integrations library's
 # Caller; its github-app extra signs Google's token (the suite makes a key to sign
 # with), and storage-sink brings fastavro, for the signal files.
-pubint[github-app,storage-sink] @ https://github.com/Sustenaut/integrations/releases/download/v0.20.0/pubint-0.20.0-py3-none-any.whl
+pubint[github-app,storage-sink] @ https://github.com/Sustenaut/integrations/releases/download/v0.23.6/pubint-0.23.6-py3-none-any.whl
 # The trends page, and FastAPI's test client.
 fastapi==0.142.2
 httpx==0.28.1
 # pubsec offers the deploy block's need types (gcp.service-account-key, bitwarden.*,
 # k8s.secret...), so `pubrules sync --check` needs it beside pubrules: the same wheel
 # as pubrules.json's deploy.providers.
-pubsec @ https://github.com/Sustenaut/pubsec/releases/download/v0.6.0/pubsec-0.6.0-py3-none-any.whl
+pubsec @ https://github.com/Sustenaut/pubsec/releases/download/v0.6.1/pubsec-0.6.1-py3-none-any.whl

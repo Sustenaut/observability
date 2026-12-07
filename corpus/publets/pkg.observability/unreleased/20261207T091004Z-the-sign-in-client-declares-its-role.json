@@ -1,0 +1,4 @@
+{
+  "category": "internal",
+  "change": "The sign-in client declares its role observability with a description and default set (pubdeploy 0.14.0, deploy block version 2); pub* pins moved to their latest releases"
+}
