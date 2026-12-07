@@ -57,6 +57,8 @@ class Warehouse:
         self.need_states([])
         # And the platform's pubrules checks, likewise.
         self.pubrules_checks([])
+        # And the nightly link checks of docs.
+        self.doc_link_checks([])
         # And the uptime probe's rows.
         self.uptime_probes([])
         self.incidents([])
@@ -130,6 +132,21 @@ class Warehouse:
             full = {"observed_at": at, "pinned": "", "latest": "", "main_commit": "", "run_url": "", "fix": "",
                     "run_started_at": at, **{k: v for k, v in row.items() if k != "night"}}
             self.db.execute(f"INSERT INTO platform.pubrules_checks VALUES ({', '.join('?' * len(names))})",
+                            [full[n] for n in names])
+
+    def doc_link_checks(self, rows: list[dict]) -> None:
+        """platform.doc_link_checks, holding these rows: a night's check time as the fixtures' clock."""
+        self.pubrules_checks([])  # the platform schema
+        if "platform.doc_link_checks" not in self.made:
+            columns = ", ".join(f'"{c["name"]}" {TYPES[c["type"]]}' for c in schema("doc_link_checks"))
+            self.db.execute(f"CREATE TABLE platform.doc_link_checks ({columns})")
+            self.made.add("platform.doc_link_checks")
+        names = [c["name"] for c in schema("doc_link_checks")]
+        for row in rows:
+            full = {"observed_at": moment(row["night"]), "repository": "Sustenaut/docs", "checker": "links",
+                    "version": "pubint 0.23.5", "advisory": True, "findings": "", "notes": "", "pubdoc": "0.8.0",
+                    "run_url": "", **{k: v for k, v in row.items() if k != "night"}}
+            self.db.execute(f"INSERT INTO platform.doc_link_checks VALUES ({', '.join('?' * len(names))})",
                             [full[n] for n in names])
 
     def incidents(self, rows: list[dict]) -> None:

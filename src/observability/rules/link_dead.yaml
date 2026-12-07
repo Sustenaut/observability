@@ -1,0 +1,27 @@
+id: link_dead
+version: 1
+severity: warning
+summary: A doc whose links the nightly link check found failing three nights in a row, through the home node its repository attached.
+# The nightly checks every doc's links each night and records passes too. A link that
+# fails one night may be a host down for the night; three nights in a row, the newest
+# three rows of the doc, is a link that needs mending. The next night that passes ends
+# it. A night left unchecked (no node, or the node down) is neither: links_unchecked says
+# so. Four days, so the three newest nights are there even when one night did not run.
+# The columns are the evidence the post shows: which links, and the run to read.
+lookback_minutes: 5760
+query: |
+  WITH nights AS (
+    SELECT
+      *,
+      ROW_NUMBER() OVER (PARTITION BY repository, doc ORDER BY observed_at DESC) AS newest
+    FROM {{fact:doc_link_checks}}
+    WHERE checker = 'links'
+  )
+  SELECT
+    CONCAT(repository, '/', doc) AS subject,
+    ANY_VALUE(IF(newest = 1, findings, NULL)) AS findings,
+    ANY_VALUE(IF(newest = 1, run_url, NULL)) AS run_url
+  FROM nights
+  WHERE newest <= 3
+  GROUP BY repository, doc
+  HAVING COUNT(*) = 3 AND COUNTIF(status = 'failed') = 3

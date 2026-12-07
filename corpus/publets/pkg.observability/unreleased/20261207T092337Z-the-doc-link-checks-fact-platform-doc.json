@@ -1,0 +1,4 @@
+{
+  "category": "added",
+  "change": "The doc_link_checks fact (platform.doc_link_checks, a content repository's nightly link checks) and the rules link_dead (a doc's links failing three nights in a row) and links_unchecked (three nights unchecked: no home node, or the node down)"
+}

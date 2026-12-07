@@ -1,0 +1,25 @@
+id: links_unchecked
+version: 1
+severity: warning
+summary: A doc whose links the nightly link check could not try three nights in a row, its repository's home node not attached or not there.
+# A night is unchecked when the job had no egress (no node attached: EGRESS_NODE empty) or
+# the node was offline, not the exit in use, or tailscale failed: the notes say which.
+# One such night is a node asleep; three in a row, the newest three rows of the doc, is a
+# node to attach or to mend. The next night that checks ends it. Four days, as link_dead.
+lookback_minutes: 5760
+query: |
+  WITH nights AS (
+    SELECT
+      *,
+      ROW_NUMBER() OVER (PARTITION BY repository, doc ORDER BY observed_at DESC) AS newest
+    FROM {{fact:doc_link_checks}}
+    WHERE checker = 'links'
+  )
+  SELECT
+    CONCAT(repository, '/', doc) AS subject,
+    ANY_VALUE(IF(newest = 1, notes, NULL)) AS notes,
+    ANY_VALUE(IF(newest = 1, run_url, NULL)) AS run_url
+  FROM nights
+  WHERE newest <= 3
+  GROUP BY repository, doc
+  HAVING COUNT(*) = 3 AND COUNTIF(status = 'unchecked') = 3
