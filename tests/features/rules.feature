@@ -288,6 +288,8 @@ Feature: Rules over the facts
       | need_drift           |
       | pubrules_drift         |
       | uptime_down          |
+      | link_dead            |
+      | links_unchecked      |
 
   Scenario: A need that left ready is drift until a walk finds it ready again
     Given the convergence engine's walks found
@@ -424,6 +426,48 @@ Feature: Rules over the facts
     Then the result is:
       | subject | last_probed_at |
       | uptime  |                |
+
+  Scenario: A doc's links failing three nights in a row is a dead link, until a night passes
+    Given the nightly link checks found
+      | night | doc                     | status    | findings                          | run_url                  |
+      | 01:00 | fact-checks/whale       | failed    | whale.md:4: https://x.example: HTTP 404 |                    |
+      | 02:00 | fact-checks/whale       | failed    | whale.md:4: https://x.example: HTTP 404 |                    |
+      | 03:00 | fact-checks/whale       | failed    | whale.md:4: https://x.example: HTTP 404 | https://github.com/run/3 |
+      | 01:00 | job-applications/cv     | failed    | cv.md:2: https://y.example: HTTP 410    |                    |
+      | 02:00 | job-applications/cv     | failed    | cv.md:2: https://y.example: HTTP 410    |                    |
+      | 03:00 | job-applications/cv     | passed    |                                   |                          |
+      | 02:00 | job-applications/letter | failed    | letter.md:1: https://z.example: HTTP 404 |                   |
+      | 03:00 | job-applications/letter | failed    | letter.md:1: https://z.example: HTTP 404 |                   |
+      | 01:00 | job-applications/acme   | unchecked |                                   |                          |
+      | 02:00 | job-applications/acme   | failed    | acme.md:1: https://w.example: HTTP 404  |                    |
+      | 03:00 | job-applications/acme   | failed    | acme.md:1: https://w.example: HTTP 404  |                    |
+    When the rule "link_dead" runs at 10:30
+    Then the result is:
+      | subject                        | findings                                | run_url                  |
+      | Sustenaut/docs/fact-checks/whale | whale.md:4: https://x.example: HTTP 404 | https://github.com/run/3 |
+
+  Scenario: A doc's links left unchecked three nights in a row is a home node to attach or mend
+    Given the nightly link checks found
+      | night | doc                 | status    | notes                         |
+      | 01:00 | fact-checks/whale   | unchecked | no egress attached            |
+      | 02:00 | fact-checks/whale   | unchecked | no egress attached            |
+      | 03:00 | fact-checks/whale   | unchecked | exit unavailable: offline     |
+      | 01:00 | job-applications/cv | unchecked | exit unavailable: offline     |
+      | 02:00 | job-applications/cv | unchecked | exit unavailable: offline     |
+      | 03:00 | job-applications/cv | passed    | tried through the egress of n |
+    When the rule "links_unchecked" runs at 10:30
+    Then the result is:
+      | subject                          | notes                     | run_url |
+      | Sustenaut/docs/fact-checks/whale | exit unavailable: offline |         |
+
+  Scenario: Spelling's rows are not links'
+    Given the nightly link checks found
+      | night | doc               | checker  | status |
+      | 01:00 | fact-checks/whale | spelling | failed |
+      | 02:00 | fact-checks/whale | spelling | failed |
+      | 03:00 | fact-checks/whale | spelling | failed |
+    When the rule "link_dead" runs at 10:30
+    Then the result is empty
 
   Scenario: No night, no drift
     Given the nightly checks found

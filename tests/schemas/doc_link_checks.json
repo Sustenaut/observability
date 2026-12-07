@@ -1,0 +1,13 @@
+[
+  {"name": "observed_at", "type": "TIMESTAMP"},
+  {"name": "repository", "type": "STRING"},
+  {"name": "doc", "type": "STRING"},
+  {"name": "checker", "type": "STRING"},
+  {"name": "version", "type": "STRING"},
+  {"name": "status", "type": "STRING"},
+  {"name": "advisory", "type": "BOOLEAN"},
+  {"name": "findings", "type": "STRING"},
+  {"name": "notes", "type": "STRING"},
+  {"name": "pubdoc", "type": "STRING"},
+  {"name": "run_url", "type": "STRING"}
+]

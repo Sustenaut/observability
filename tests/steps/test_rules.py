@@ -45,6 +45,12 @@ def checks_found(warehouse: Warehouse, datatable: list[list[str]]) -> None:
     warehouse.pubrules_checks([dict(zip(columns, row)) for row in rows])
 
 
+@given("the nightly link checks found")
+def link_checks_found(warehouse: Warehouse, datatable: list[list[str]]) -> None:
+    columns, *rows = datatable
+    warehouse.doc_link_checks([{c: v for c, v in zip(columns, row)} for row in rows])
+
+
 @given("the uptime probe recorded")
 def probes_recorded(warehouse: Warehouse, datatable: list[list[str]]) -> None:
     columns, *rows = datatable

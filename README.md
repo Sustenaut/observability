@@ -25,6 +25,7 @@ to the query it came from.
 | `call_rollups` | `calls` | scope, app, plugin, operation and two-minute bucket |
 | `need_states` | `convergence.need_states` | deploy service need and walk |
 | `pubrules_checks` | `platform.pubrules_checks` | repository, check and night |
+| `doc_link_checks` | `platform.doc_link_checks` | repository, doc, checker and night |
 | `uptime_probes` | `observability.uptime_probes` | target and run of the uptime probe |
 | `incidents` | `observability.incidents_view` | notification Cloud Monitoring sent of an SLA incident, opened or closed (shared-infra's `sla-monitoring.tf`), with its policy's labels: service, sender, tier, kind |
 
@@ -53,6 +54,13 @@ to the query it came from.
   as well as failures, with the versions, main's commit and run, and the fix, in the
   one append-only table `platform.pubrules_checks` (loaded from storage's
   `pubrules-checks` buffer).
+- **`doc_link_checks`** is how each doc's links answered, night by night: a content
+  repository's nightly link check (pubrules' `job-doc-links`, `pubdoc review --only links
+  --json`, through the home node the repository attached) records each doc's checker
+  result, passes as well as failures, and `unchecked` when it could not try them, in the
+  one append-only table `platform.doc_link_checks` (loaded from storage's
+  `doc-link-checks` buffer). `advisory` says the run blocked nothing; the status is the
+  checker's own verdict.
 
 Which datasets are read is configuration: `OBSERVABILITY_DATASETS` lists them,
 comma-separated, and a dataset `calls_<project>` is that project's.
@@ -229,6 +237,8 @@ query: |
 | `cold_start_share` | info | | the share of a sender's answering windows in the last day that began cold |
 | `need_drift` | warning | | a deploy service's need the latest walk found drifted, or missing or blocked after a ready walk in the last 30 days; it ends when a walk finds it ready (an `unknown` need, one the walk couldn't check, is not drift) |
 | `pubrules_drift` | warning | | a repository on the release board whose latest nightly check (`platform.pubrules_checks`) failed: it pins an older pubrules than the latest release, or main fails `pubrules sync --check`; the post gives the fix, and the next night's pass ends it. The nightly records passes too, so the table is the night-by-night record for audits |
+| `link_dead` | warning | | a doc whose links the nightly link check (`doc_link_checks`, a content repository's `job-doc-links` through its attached home node) found failing on its three newest nights; the post gives the failing links and the run, and the next night that passes ends it |
+| `links_unchecked` | warning | | a doc whose links the nightly link check could not try on its three newest nights (`unchecked`: no home node attached, or the node offline or not the exit in use; the notes say which); the next night that checks ends it |
 | `uptime_down` | critical | `failed_runs: 2` | a target whose newest `failed_runs` uptime probes all failed (`uptime_probes`); one signal a target, ended by the next run it answers |
 | `sla_incident` | critical | | a critical SLA incident Cloud Monitoring has open (shared-infra's `sla-monitoring.tf`: a site down from 2 regions twice, or a sender's heartbeat missing), from the `incidents` fact over `observability.incidents_view`: a signal opens with the incident's newest notification saying open and ends with the one saying closed. A sender's subject is `project/sender`, as `sender_silent`'s, and a site's its service, so `NOTIFIER_ROUTES`' subjects route both; evidence has the incident's id, policy, summary, link, kind, tier, severity and start. It looks back a week |
 | `sla_incident_warning` | warning | | the same for an SLA incident Cloud Monitoring calls less than critical |
