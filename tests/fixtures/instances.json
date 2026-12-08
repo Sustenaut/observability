@@ -1,0 +1,14 @@
+{
+  "status": [
+    {"sender": "app-7d9f8c6b5d-x2k4p", "at": "10:00:30"},
+    {"sender": "app-7d9f8c6b5d-x2k4p", "at": "10:02:30"},
+    {"sender": "app-7d9f8c6b5d-q8w7z", "at": "10:01:30"},
+    {"sender": "app-5f6b7c8d9b-x2k4p", "at": "10:04:30", "version": "2"},
+    {"sender": "worker-0", "at": "10:00:30"},
+    {"sender": "worker-1", "at": "10:00:30"},
+    {"sender": "plan-00012-abc", "at": "10:00:40"},
+    {"sender": "sweep-x2k4p", "at": "10:00:50"},
+    {"sender": "solo", "at": "10:01:00"},
+    {"kind": "ingest", "sender": "ingest-0", "at": "10:02:10"}
+  ]
+}

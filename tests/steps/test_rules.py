@@ -94,6 +94,20 @@ def ingest_cycles(warehouse: Warehouse, dataset: str, datatable: list[list[str]]
         for row in rows]})
 
 
+@given(parsers.parse('the senders\' reports for "{dataset}" were'))
+def sender_reports(warehouse: Warehouse, dataset: str, datatable: list[list[str]]) -> None:
+    """Each instance's reports, every `every` minutes from `from` to `to`, at half past the minute."""
+    columns, *rows = datatable
+    out = []
+    for row in rows:
+        given_row = dict(zip(columns, row))
+        start, end = (int(h) * 60 + int(m) for h, m in (given_row[k].split(":") for k in ("from", "to")))
+        for minute in range(start, end + 1, int(given_row["every"])):
+            out.append({"sender": given_row["sender"], "at": f"{minute // 60:02d}:{minute % 60:02d}:30",
+                        "calls": 0, "drops": 0, "buffer_size": 0, "storage_failures": 0})
+    warehouse.hold(dataset, {"status": out})
+
+
 def moment(clock: str) -> datetime:
     return datetime.fromisoformat(f"{DAY}T{clock}:00").replace(tzinfo=timezone.utc)
 
@@ -105,7 +119,8 @@ def run(ctx, warehouse: Warehouse, ran: dict, rule: str, clock: str, datasets: l
         tiers = thresholds.tiers(ran["thresholds"])
         return table(warehouse.run(every[rule].sql(datasets, senders.always(expected), moment(clock),
                                                    senders.expected(expected, tiers),
-                                                   senders.windows(expected, tiers, datasets))))
+                                                   senders.windows(expected, tiers, datasets),
+                                                   senders.listed(expected))))
 
     ctx.attempt(found)
 

@@ -163,7 +163,7 @@ def evaluate(when: str | None, transport: Any, storage_token: Any = None) -> int
         raise ValueError(f"could not read the open signals: {error}") from None
     outcome = evaluator.evaluate(list(every.values()), warehouse.query, datasets, senders.always(expected),
                                  opened, now, senders.expected(expected, tiers),
-                                 senders.windows(expected, tiers, datasets))
+                                 senders.windows(expected, tiers, datasets), senders.listed(expected))
     for signal in outcome.signals:
         print(json.dumps(signal.record(), sort_keys=True))
     for rule, error in sorted(outcome.failed.items()):

@@ -1,0 +1,4 @@
+{
+  "category": "added",
+  "change": "Signal integrity: the fact sender_instances (each instance that reported, with its sender and the deployment its name says it belongs to) and the warnings sender_unlisted (a sender writing the call log that OBSERVABILITY_SENDERS doesn't name) and sender_shared (one sender name reporting from two deployments at once, for more than overlap_minutes); rules may read {{listed_senders}}"
+}

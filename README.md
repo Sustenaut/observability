@@ -22,6 +22,7 @@ to the query it came from.
 | Fact | Reads | One row per |
 |---|---|---|
 | `sender_windows` | `status` | kind, sender prefix and two-minute bucket |
+| `sender_instances` | `status` | instance (pod or Cloud Run revision) that reported, with its sender and deployment |
 | `call_rollups` | `calls` | scope, app, plugin, operation and two-minute bucket |
 | `need_states` | `convergence.need_states` | deploy service need and walk |
 | `pubrules_checks` | `platform.pubrules_checks` | repository, check and night |
@@ -38,6 +39,15 @@ to the query it came from.
   fields: what waits, what was rejected and loaded, the day's load jobs,
   whether storage answered, and the problems. A bucket with no row is a
   sender's silence; the fact records only what was reported.
+- **`sender_instances`** keeps what `sender_windows` merges away: each instance by
+  its own name, with its sender (the prefix, as above), its first and last report,
+  how many, and the integrations versions it ran. Its `generation` is the deployment
+  the name says it belongs to: a Deployment pod's ReplicaSet (`app-7d9f8c6b5d` of
+  `app-7d9f8c6b5d-x2k4p`, which its replicas share), a Cloud Run revision, a
+  StatefulSet (`worker` of `worker-0` and `worker-1`), or else the name itself. The
+  call log records no namespace, so two Deployments of one name in two namespaces
+  are two generations only while their pod templates differ, as they did for
+  release-controlplane's two owners.
 - **`call_rollups`** counts each app's calls, its errors by outcome
   (`refused`, `unavailable`) and retries, with the median and slowest latency.
   Its `scope` is `plugin` for calls to outside services and `request_total`
@@ -203,9 +213,10 @@ query returns one row per subject in breach now; `subject` names it, and
 every other column is the signal's evidence. It reads `{{fact:<id>}}` (every
 dataset's rows, from its lookback on), and may use `{{now}}`,
 `{{projects}}`, `{{always_senders}}`, `{{expected_senders}}` (each expected sender with
-its `tier` and `silent_minutes`) and `{{project_windows}}` (each project's
+its `tier` and `silent_minutes`), `{{project_windows}}` (each project's
 `silent_minutes` for the ingest pod's reports: its quickest expected sender's, or the
-longest tier's for a project with none).
+longest tier's for a project with none) and `{{listed_senders}}` (every sender
+`OBSERVABILITY_SENDERS` names, with its kind, on-demand ones too).
 
 A rule may have `params`: its thresholds, each a name (lowercase letters and
 underscores) and a number, its default. The query reads one as
@@ -242,7 +253,34 @@ query: |
 | `uptime_down` | critical | `failed_runs: 2` | a target whose newest `failed_runs` uptime probes all failed (`uptime_probes`); one signal a target, ended by the next run it answers |
 | `sla_incident` | critical | | a critical SLA incident Cloud Monitoring has open (shared-infra's `sla-monitoring.tf`: a site down from 2 regions twice, or a sender's heartbeat missing), from the `incidents` fact over `observability.incidents_view`: a signal opens with the incident's newest notification saying open and ends with the one saying closed. A sender's subject is `project/sender`, as `sender_silent`'s, and a site's its service, so `NOTIFIER_ROUTES`' subjects route both; evidence has the incident's id, policy, summary, link, kind, tier, severity and start. It looks back a week |
 | `sla_incident_warning` | warning | | the same for an SLA incident Cloud Monitoring calls less than critical |
+| `sender_unlisted` | warning | `min_reports: 1` | signal integrity: a sender writing the call log in the last ten hours (an idle sender's heartbeat is eight) that `OBSERVABILITY_SENDERS` doesn't name, under any kind, with at least `min_reports` reports; one signal a sender, subject `project/sender`, whose evidence has its `instances`, `reports`, `first_seen` and `last_seen`. Listing it, or its going quiet for ten hours, ends it |
+| `sender_shared` | warning | `overlap_minutes: 20` | signal integrity: one sender name reporting from two deployments at once, in the last hour: two `generations` of `sender_instances` whose reports overlap for more than `overlap_minutes` (a rollout's old and new ReplicaSets overlap for a few); evidence has the `deployments`, their `generations`, the integrations `versions` and the `longest_overlap_minutes` |
 | `uptime_silent` | critical | `silent_minutes: 15` | the uptime probe having recorded nothing for more than `silent_minutes`, or never: one signal, subject `uptime` |
+
+### Signal integrity
+
+`sender_unlisted` and `sender_shared` check the monitoring itself rather than the
+services: whether what the call log says can be trusted to say which service is
+silent. Both are warnings, posted to Slack by the notifier, never paged.
+
+- **`sender_unlisted`**: `sender_silent` and Cloud Monitoring's heartbeat alert watch
+  only the senders `OBSERVABILITY_SENDERS` names (release-state's SLA block, which
+  `pubfleet variables` sets here), so a sender left out could go silent unseen. Its
+  fix is the sender's tier in release-state's SLA block, `on-demand` for one whose
+  silence is no fault.
+- **`sender_shared`**: two deployments writing one project's call log as one sender
+  look like one: the heartbeat alert and `sender_silent` see the sender alive while
+  either reports, so the other's silence goes unseen, and its counters and page times
+  are two services' mixed. Until 2026-12-08 release-controlplane's Deployments in the
+  namespaces `release` and `release-schryer` were both `app`; its fix was
+  `CALL_LOG_SENDER`, which gives each deployment's pods a sender of its own. The rule
+  tells deployments apart by their ReplicaSets, as the call log records no namespace:
+  two identical pod templates in two namespaces have one ReplicaSet hash and look like
+  replicas. A report's namespace (integrations' `StorageSink` writing the pod's
+  `POD_NAMESPACE`, from the downward API, into a new `status` column) would make it
+  exact.
+
+Listed but silent is not theirs: `sender_silent` and the heartbeat alert say that.
 
 **Thresholds** are configuration too: `OBSERVABILITY_THRESHOLDS`, YAML or JSON, a
 versioned block that gives a rule's params other numbers and may give it another

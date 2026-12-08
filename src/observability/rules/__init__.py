@@ -19,7 +19,9 @@ a table of the senders expected to report all the time (`project`,
 `sender_prefix`), `{{expected_senders}}`, the same with each one's `tier` and
 `silent_minutes` (observability.senders: a string, so a query casts it), and
 `{{project_windows}}`, each project's `silent_minutes` for the ingest pod's
-reports (senders.windows).
+reports (senders.windows), and `{{listed_senders}}`, every sender
+OBSERVABILITY_SENDERS names, of any kind, on-demand too (`project`,
+`sender_prefix`, `kind`).
 
 A rule may have `params`, its thresholds: each a name (lowercase letters and
 underscores) and a number, its default. The query reads one as
@@ -70,7 +72,7 @@ PARAM = re.compile(r"\{\{param:([a-z_]+)\}\}")
 PARAM_NAME = re.compile(r"[a-z_]+")
 # Anything in double braces: each must be a fact, a param or a known placeholder.
 BRACED = re.compile(r"\{\{(.*?)\}\}")
-KNOWN = {"now", "projects", "always_senders", "expected_senders", "project_windows"}
+KNOWN = {"now", "projects", "always_senders", "expected_senders", "project_windows", "listed_senders"}
 
 
 @dataclass(frozen=True)
@@ -95,10 +97,13 @@ class Rule:
 
     def sql(self, datasets: list[Dataset], always: list[tuple[str, str]], now: datetime,
             expected: list[tuple[str, str, str, float]] | None = None,
-            windows: list[tuple[str, float]] | None = None) -> str:
+            windows: list[tuple[str, float]] | None = None,
+            listed: list[tuple[str, str, str]] | None = None) -> str:
         """The query for these datasets and senders, at `now`, with the rule's params:
-        `expected` each sender with its tier and silence, `windows` each project's."""
-        return render(self.query, self.lookback_minutes, datasets, always, now, self.params, expected, windows)
+        `expected` each sender with its tier and silence, `windows` each project's,
+        `listed` every sender the configuration names, with its kind."""
+        return render(self.query, self.lookback_minutes, datasets, always, now, self.params, expected, windows,
+                      listed)
 
     def trend_sql(self, datasets: list[Dataset], minutes: int, now: datetime) -> str:
         """The trend's query, over `minutes` up to `now`, with the rule's params."""
@@ -121,7 +126,8 @@ def number(value: float) -> str:
 def render(query: str, lookback_minutes: int, datasets: list[Dataset], always: list[tuple[str, str]],
            now: datetime, params: dict[str, float] | None = None,
            expected: list[tuple[str, str, str, float]] | None = None,
-           windows: list[tuple[str, float]] | None = None) -> str:
+           windows: list[tuple[str, float]] | None = None,
+           listed: list[tuple[str, str, str]] | None = None) -> str:
     """A query over the facts, its placeholders filled in: the rules', and any other
     reader's, such as the trends page. `params` are the effective params its
     `{{param:<name>}}` read."""
@@ -137,7 +143,8 @@ def render(query: str, lookback_minutes: int, datasets: list[Dataset], always: l
             .replace("{{projects}}", table(("project",), projects))
             .replace("{{always_senders}}", table(("project", "sender_prefix"), always))
             .replace("{{expected_senders}}", table(("project", "sender_prefix", "tier", "silent_minutes"), senders))
-            .replace("{{project_windows}}", table(("project", "silent_minutes"), project_windows)))
+            .replace("{{project_windows}}", table(("project", "silent_minutes"), project_windows))
+            .replace("{{listed_senders}}", table(("project", "sender_prefix", "kind"), listed or [])))
 
 
 def literal(value: str) -> str:
