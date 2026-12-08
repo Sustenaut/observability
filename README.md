@@ -184,6 +184,67 @@ GitHub turns off a public repository's scheduled workflows after 60 days
 without activity in it. If it does, re-enable the workflow from the
 Actions tab.
 
+## Node health (planned)
+
+This section is a design, and nothing below is built yet. Node health is a rule family, like
+signal integrity. It gives each machine that Sustenaut runs on, or that serves it, a place on
+the observability page and in Slack. It adds no pager: those machines' Netdata already pages
+through ilert and email (schryer/schryer-eu-infra's `docs/monitoring/SETUP.md`), and that
+stays the one alerting path for them.
+
+**What each node already has.** Netdata watches the node from inside: disk, memory,
+temperatures, SMART and NVMe health, systemd units, and whatever its collectors scrape. It
+uses its own health rules, the stock defaults with their averaging windows. Netdata runs on
+the photos server (Docker) and on schryer-home (native). A new node gets Netdata the same
+way, from schryer-eu-infra's setup scripts, before it joins node health.
+
+**What node health adds.** Each node gets a third notification target, beside ilert and
+email, and a heartbeat:
+
+- **Alert changes, not metrics.** Netdata's custom sender (`SEND_CUSTOM` in
+  `health_alarm_notify.conf`) runs a small script on each alert change: raised, escalated
+  or cleared. The script writes one record to storage's inbox for node facts: the node,
+  its role, the alert, its chart and context, its status (`WARNING`, `CRITICAL`, `CLEAR`),
+  its value and when it changed. Netdata samples every second, and streaming that would
+  overrun the 1,400 load jobs a table may use a day. Alert changes come to a few rows a day.
+- **A heartbeat.** A systemd timer on the node writes a record every five minutes, with
+  Netdata's own state (`systemctl is-active netdata`), so a node whose Netdata stopped is
+  told apart from one that went quiet.
+- **The table.** The integrations ingest pod loads the inbox into
+  `observability.node_alerts`, as it loads the uptime probe's rows and the signals. The
+  fact `node_alerts` reads that one table.
+
+**The rules.** Both are warnings, posted to Slack by the notifier, never to ilert:
+
+| Rule | Params (defaults) | Finds |
+|---|---|---|
+| `node_alert` | | an alert Netdata raised on a node and has not cleared, by the newest change of each alert; one signal a node and alert, subject `<role>/<node>/<alert>`, whose evidence has its status, value, chart and when it changed. The change that clears it ends it |
+| `node_silent` | `silent_minutes: 15` | a node with no heartbeat for more than `silent_minutes`, or one whose heartbeat says Netdata isn't running; subject `<role>/<node>` |
+
+A node's subject starts with its role, the Sustenaut tailnet's tag without `tag:`
+(`home-node`, `schryer-eu`), then its tailnet name. Its sender script is given both when it
+is set up, so `NOTIFIER_ROUTES` can route by role, and a node added under a role needs no
+change here.
+
+**Outside the node.** A node that is down sends nothing, and `node_silent` says so after
+`silent_minutes`. The two Uptime Kuma instances, one on each machine, already check each
+other from outside, so they page in the meantime. A Tailscale probe can come later if a
+node has no Kuma watching it: a job like the uptime probe asks the Tailscale API for each
+tagged device's last-seen time. It needs a read-only Tailscale OAuth client, which a person
+makes.
+
+**Still to decide.**
+
+- **The storage credential on a host.** Netdata runs on the host, not in a pod, so it has no
+  projected service-account token. Storage takes no tokenless writes. Each node needs a
+  credential that can only append to the node facts inbox, kept in Bitwarden and written by
+  the setup script, as the ilert URL is now. The question is which kind of credential
+  storage should accept for a host outside the cluster.
+- **The storage tenant**, for example `nodes`, in Sustenaut/storage's `tenants.json`, and
+  integrations' ingest entry that loads it.
+- **Which nodes, under which role.** On the personal tailnet, photos and schryer-home have no
+  tags. The node added on 2026-12-08 gets Netdata first.
+
 ## Signals
 
 A signal is one rule's finding about one subject over a span of time:
