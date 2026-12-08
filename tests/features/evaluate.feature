@@ -19,6 +19,7 @@ Feature: The evaluator
     And it starts "storage_errors" for "example" as warning
     And it starts "sender_silent" for "example/web" with "last_seen" "2026-11-01T10:10:30Z"
     And it starts "plugin_errors" for "example/service/github.edit-pr"
+    And it starts "sender_unlisted" for "example/plan" as warning
     And it writes nothing for "storage_unreachable"
     And every signal started at 10:30 and has not ended
 
@@ -202,7 +203,7 @@ Feature: The evaluator
     Given the environment sets "OBSERVABILITY_STORAGE_URL" to "https://storage.example.test"
     When the evaluator runs at 10:30
     Then it succeeds
-    And one file of 11 signals is written to inbox/signals/2026-11-01/
+    And one file of 12 signals is written to inbox/signals/2026-11-01/
 
   Scenario: A start written but not loaded yet is open, so it isn't written again
     Given the environment sets "OBSERVABILITY_STORAGE_URL" to "https://storage.example.test"

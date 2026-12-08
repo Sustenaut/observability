@@ -1,0 +1,30 @@
+id: sender_unlisted
+version: 1
+severity: warning
+summary: A sender writes the call log, but OBSERVABILITY_SENDERS does not name it, so no SLA watches it.
+# Signal integrity: it checks the monitoring, not the service. A sender the
+# configuration (release-state's SLA block) leaves out is one whose silence
+# nothing would notice: sender_silent and the heartbeat alert watch only the
+# senders it names. Any kind it is listed as counts, on-demand too: the SLA
+# then chose to leave its silence alone. min_reports leaves out a sender seen
+# fewer times, such as a pod run once by hand. Its lookback
+# holds an idle sender's eight-hour heartbeat, so one that keeps reporting
+# stays open, and a sender gone for ten hours, or listed, ends it.
+lookback_minutes: 600
+params:
+  min_reports: 1
+query: |
+  SELECT
+    CONCAT(seen.project, '/', seen.sender_prefix) AS subject,
+    seen.project,
+    seen.sender_prefix,
+    COUNT(DISTINCT seen.instance) AS instances,
+    SUM(seen.reports) AS reports,
+    MIN(seen.first_at) AS first_seen,
+    MAX(seen.last_at) AS last_seen
+  FROM {{fact:sender_instances}} AS seen
+  LEFT JOIN {{listed_senders}} AS listed
+    ON listed.project = seen.project AND listed.sender_prefix = seen.sender_prefix
+  WHERE seen.kind = 'sender' AND listed.sender_prefix IS NULL
+  GROUP BY seen.project, seen.sender_prefix
+  HAVING SUM(seen.reports) >= {{param:min_reports}}

@@ -265,6 +265,98 @@ Feature: Rules over the facts
       | subject     | cold_windows | windows | share |
       | example/app | 1            | 2       | 0.5   |
 
+  # Signal integrity: rules that check the monitoring itself, not the services.
+
+  Scenario: A sender writing the call log that OBSERVABILITY_SENDERS doesn't name is unlisted; one named, of any kind, is not
+    Given the senders are "example: {app: tight, plan: on-demand}"
+    When the rule "sender_unlisted" runs at 10:30 over "calls_example"
+    Then the result is:
+      | subject     | instances | reports | first_seen | last_seen |
+      | example/web | 1         | 1       | 10:10      | 10:10     |
+
+  Scenario: Every sender of a project the configuration doesn't name is unlisted, and the ingest pod is no sender
+    When the rule "sender_unlisted" runs at 10:30
+    Then the result is:
+      | subject   | instances | reports |
+      | other/web | 1         | 1       |
+
+  Scenario: A deployment that took a name of its own is unlisted until the SLA block names it
+    Given a fresh dataset "calls_release_controlplane" holding "empty"
+    And the senders' reports for "calls_release_controlplane" were
+      | sender                       | from  | to    | every |
+      | app-5f6b7c8d9b-x2k4p         | 10:00 | 10:25 | 5     |
+      | schryer-7d9f8c6b5d-q8w7z     | 10:00 | 10:28 | 2     |
+    And the senders are "release_controlplane: {app: tight}"
+    When the rule "sender_unlisted" runs at 10:30 over "calls_release_controlplane"
+    Then the result is:
+      | subject                      | instances | reports | first_seen | last_seen |
+      | release_controlplane/schryer | 1         | 15      | 10:00      | 10:28     |
+    Given the senders are "release_controlplane: {app: tight, schryer: tight}"
+    When the rule "sender_unlisted" runs at 10:30 over "calls_release_controlplane"
+    Then the result is empty
+
+  Scenario: OBSERVABILITY_THRESHOLDS can leave out a sender seen fewer times than min_reports
+    Given the senders are "example: {app: tight}"
+    And the thresholds are "{version: 2, rules: {sender_unlisted: {min_reports: 2}}}"
+    When the rule "sender_unlisted" runs at 10:30 over "calls_example"
+    Then the result is empty
+
+  Scenario: Two Deployments named app, in the namespaces release and release-schryer, writing as one sender share it
+    Given a fresh dataset "calls_release_controlplane" holding "empty"
+    And the senders' reports for "calls_release_controlplane" were
+      | sender               | from  | to    | every |
+      | app-5f6b7c8d9b-x2k4p | 10:00 | 10:25 | 5     |
+      | app-7d9f8c6b5d-q8w7z | 10:00 | 10:28 | 2     |
+    And the senders are "release_controlplane: {app: tight}"
+    When the rule "sender_shared" runs at 10:30 over "calls_release_controlplane"
+    Then the result is:
+      | subject                  | deployments | generations                    | versions | longest_overlap_minutes |
+      | release_controlplane/app | 2           | app-5f6b7c8d9b, app-7d9f8c6b5d | 1        | 25.0                    |
+
+  Scenario: Once each deployment writes as a sender of its own, none is shared
+    Given a fresh dataset "calls_release_controlplane" holding "empty"
+    And the senders' reports for "calls_release_controlplane" were
+      | sender                   | from  | to    | every |
+      | app-5f6b7c8d9b-x2k4p     | 10:00 | 10:25 | 5     |
+      | schryer-7d9f8c6b5d-q8w7z | 10:00 | 10:28 | 2     |
+    And the senders are "release_controlplane: {app: tight, schryer: tight}"
+    When the rule "sender_shared" runs at 10:30 over "calls_release_controlplane"
+    Then the result is empty
+
+  Scenario: A rollout's old and new ReplicaSets overlap for minutes, not long enough to be shared
+    Given a fresh dataset "calls_rollout" holding "empty"
+    And the senders' reports for "calls_rollout" were
+      | sender               | from  | to    | every |
+      | app-5f6b7c8d9b-x2k4p | 10:00 | 10:12 | 2     |
+      | app-7d9f8c6b5d-q8w7z | 10:10 | 10:28 | 2     |
+    And the senders are "rollout: {app: tight}"
+    When the rule "sender_shared" runs at 10:30 over "calls_rollout"
+    Then the result is empty
+
+  Scenario: Replicas of one Deployment, one StatefulSet's pods and one Cloud Run revision's instances are one deployment each
+    Given a fresh dataset "calls_replicas" holding "empty"
+    And the senders' reports for "calls_replicas" were
+      | sender               | from  | to    | every |
+      | app-5f6b7c8d9b-x2k4p | 10:00 | 10:28 | 2     |
+      | app-5f6b7c8d9b-q8w7z | 10:00 | 10:28 | 2     |
+      | worker-0             | 10:00 | 10:28 | 2     |
+      | worker-1             | 10:00 | 10:28 | 2     |
+      | plan-00012-abc       | 10:00 | 10:28 | 2     |
+    And the senders are "replicas: {app: tight, worker: tight, plan: on-demand}"
+    When the rule "sender_shared" runs at 10:30 over "calls_replicas"
+    Then the result is empty
+
+  Scenario: OBSERVABILITY_THRESHOLDS can ask for a longer overlap before a sender is shared
+    Given a fresh dataset "calls_release_controlplane" holding "empty"
+    And the senders' reports for "calls_release_controlplane" were
+      | sender               | from  | to    | every |
+      | app-5f6b7c8d9b-x2k4p | 10:00 | 10:25 | 5     |
+      | app-7d9f8c6b5d-q8w7z | 10:00 | 10:28 | 2     |
+    And the thresholds are "{version: 2, rules: {sender_shared: {overlap_minutes: 30}}}"
+    And the senders are "release_controlplane: {app: tight}"
+    When the rule "sender_shared" runs at 10:30 over "calls_release_controlplane"
+    Then the result is empty
+
   Scenario Outline: A healthy project breaks no rule
     Given a fresh dataset "calls_fine" holding "healthy"
     And the senders are "fine: {app: always}"
@@ -290,6 +382,8 @@ Feature: Rules over the facts
       | uptime_down          |
       | link_dead            |
       | links_unchecked      |
+      | sender_unlisted      |
+      | sender_shared        |
 
   Scenario: A need that left ready is drift until a walk finds it ready again
     Given the convergence engine's walks found

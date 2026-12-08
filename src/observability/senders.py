@@ -67,6 +67,12 @@ def always(senders: dict[str, dict[str, str]]) -> list[tuple[str, str]]:
     return sorted((p, s) for p, prefixes in senders.items() for s, kind in prefixes.items() if tier(kind))
 
 
+def listed(senders: dict[str, dict[str, str]]) -> list[tuple[str, str, str]]:
+    """Every sender the configuration names, of any kind, on-demand too: its project,
+    prefix and kind. A sender writing the call log and not among them is unlisted."""
+    return sorted((p, s, kind) for p, prefixes in senders.items() for s, kind in prefixes.items())
+
+
 def expected(senders: dict[str, dict[str, str]], tiers: dict[str, dict[str, float]]) -> list[tuple[str, str, str, float]]:
     """Each expected sender: its project, prefix, tier, and how long it may go unseen."""
     return sorted((p, s, tier(kind), tiers[tier(kind)]["silent_minutes"])

@@ -1,0 +1,60 @@
+id: sender_shared
+version: 1
+severity: warning
+summary: One sender name reports from two deployments at once, so its silence and its numbers are two services' mixed.
+# Signal integrity: it checks the monitoring, not the service. Two deployments
+# writing one project's call log as one sender (release-controlplane's app, in
+# the namespaces release and release-schryer, before 2026-12-08) look like one
+# sender to sender_silent and the heartbeat alert: one going silent goes
+# unseen while the other reports. The call log records no namespace, so a
+# deployment is a generation of sender_instances: two generations whose
+# reports overlap for more than overlap_minutes are two deployments, where a
+# rollout's old and new ReplicaSets overlap for a few minutes only.
+lookback_minutes: 60
+params:
+  overlap_minutes: 20
+query: |
+  WITH generations AS (
+    SELECT
+      project,
+      sender_prefix,
+      generation,
+      MIN(first_at) AS first_at,
+      MAX(last_at) AS last_at,
+      STRING_AGG(DISTINCT versions, ',' ORDER BY versions) AS versions
+    FROM {{fact:sender_instances}}
+    WHERE kind = 'sender'
+    GROUP BY project, sender_prefix, generation
+  ),
+  overlaps AS (
+    SELECT
+      one.project,
+      one.sender_prefix,
+      one.generation AS one,
+      other.generation AS other,
+      TIMESTAMP_DIFF(LEAST(one.last_at, other.last_at), GREATEST(one.first_at, other.first_at), SECOND) / 60 AS minutes
+    FROM generations AS one
+    JOIN generations AS other
+      ON other.project = one.project AND other.sender_prefix = one.sender_prefix
+        AND one.generation < other.generation
+  ),
+  shared AS (
+    SELECT project, sender_prefix, one AS generation, minutes FROM overlaps
+    WHERE minutes > {{param:overlap_minutes}}
+    UNION ALL
+    SELECT project, sender_prefix, other AS generation, minutes FROM overlaps
+    WHERE minutes > {{param:overlap_minutes}}
+  )
+  SELECT
+    CONCAT(shared.project, '/', shared.sender_prefix) AS subject,
+    shared.project,
+    shared.sender_prefix,
+    COUNT(DISTINCT shared.generation) AS deployments,
+    STRING_AGG(DISTINCT shared.generation, ', ' ORDER BY shared.generation) AS generations,
+    STRING_AGG(DISTINCT generations.versions, ', ' ORDER BY generations.versions) AS versions,
+    ROUND(MAX(shared.minutes), 1) AS longest_overlap_minutes
+  FROM shared
+  JOIN generations
+    ON generations.project = shared.project AND generations.sender_prefix = shared.sender_prefix
+      AND generations.generation = shared.generation
+  GROUP BY shared.project, shared.sender_prefix

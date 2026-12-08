@@ -56,3 +56,18 @@ Feature: Facts from the call log
   Scenario: A fact file's header must give its version and table
     When a fact file "windows" reads "-- fact: windows\nSELECT 1"
     Then it is refused, saying "windows.sql: its header has no reads, version"
+
+  Scenario: Each instance that reported, with the sender it is and the deployment it belongs to
+    Given the dataset "calls_example" holds "instances"
+    When the fact "sender_instances" runs
+    Then the result is:
+      | kind   | sender_prefix | instance             | generation           | first_at | last_at | reports | versions |
+      | ingest | ingest        | ingest-0             | ingest               | 10:02    | 10:02   | 1       | 1        |
+      | sender | app           | app-5f6b7c8d9b-x2k4p | app-5f6b7c8d9b       | 10:04    | 10:04   | 1       | 2        |
+      | sender | app           | app-7d9f8c6b5d-q8w7z | app-7d9f8c6b5d       | 10:01    | 10:01   | 1       | 1        |
+      | sender | app           | app-7d9f8c6b5d-x2k4p | app-7d9f8c6b5d       | 10:00    | 10:02   | 2       | 1        |
+      | sender | plan          | plan-00012-abc       | plan-00012-abc       | 10:00    | 10:00   | 1       | 1        |
+      | sender | solo          | solo                 | solo                 | 10:01    | 10:01   | 1       | 1        |
+      | sender | sweep         | sweep-x2k4p          | sweep-x2k4p          | 10:00    | 10:00   | 1       | 1        |
+      | sender | worker        | worker-0             | worker               | 10:00    | 10:00   | 1       | 1        |
+      | sender | worker        | worker-1             | worker               | 10:00    | 10:00   | 1       | 1        |
