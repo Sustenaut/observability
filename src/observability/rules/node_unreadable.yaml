@@ -1,0 +1,28 @@
+id: node_unreadable
+version: 1
+severity: warning
+summary: A watched node that is online but whose Netdata the node probe couldn't read in its latest failed_runs passes (2 by default).
+# Netdata down, not installed, or not listening on the tailnet address: the node is up
+# (node_silent says otherwise) but nothing says whether it is healthy. Online is the
+# control plane's view, so this also says the path from the probe is dead.
+params:
+  failed_runs: 2
+lookback_minutes: 60
+query: |
+  WITH newest AS (
+    SELECT
+      *,
+      ROW_NUMBER() OVER (PARTITION BY tag, node ORDER BY probed_at DESC) AS n
+    FROM {{fact:node_probes}}
+  )
+  SELECT
+    CONCAT(tag, '/', node) AS subject,
+    ANY_VALUE(project) AS project,
+    MAX_BY(netdata_error, probed_at) AS netdata_error,
+    MIN(probed_at) AS failing_since
+  FROM newest
+  WHERE n <= CAST({{param:failed_runs}} AS INT64)
+  GROUP BY tag, node
+  HAVING COUNT(*) = CAST({{param:failed_runs}} AS INT64)
+    AND COUNTIF(online) = COUNT(*)
+    AND COUNTIF(netdata_ok) = 0

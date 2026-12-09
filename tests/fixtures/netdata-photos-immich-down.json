@@ -1,0 +1,53 @@
+{
+ "_hand_written": "Netdata /api/v1/allmetrics?format=json, shaped from its API documentation; replace with a recording from the photos server once it joins the tailnet.",
+ "disk_space._": {
+  "name": "disk_space._",
+  "family": "/",
+  "units": "GiB",
+  "dimensions": {
+   "used": {
+    "name": "used",
+    "value": 85
+   },
+   "avail": {
+    "name": "avail",
+    "value": 15
+   }
+  }
+ },
+ "disk_space._mnt": {
+  "name": "disk_space._mnt",
+  "family": "/mnt",
+  "units": "GiB",
+  "dimensions": {
+   "used": {
+    "name": "used",
+    "value": 250
+   },
+   "avail": {
+    "name": "avail",
+    "value": 750
+   }
+  }
+ },
+ "filecheck_stamps.file_mtime_ago": {
+  "name": "filecheck_stamps.file_mtime_ago",
+  "units": "seconds",
+  "dimensions": {
+   "backup": {
+    "name": "backup",
+    "value": 7200
+   }
+  }
+ },
+ "httpcheck_immich.status": {
+  "name": "httpcheck_immich.status",
+  "units": "boolean",
+  "dimensions": {
+   "success": {
+    "name": "success",
+    "value": 0
+   }
+  }
+ }
+}

@@ -384,6 +384,13 @@ Feature: Rules over the facts
       | links_unchecked      |
       | sender_unlisted      |
       | sender_shared        |
+      | node_silent          |
+      | node_unreadable      |
+      | node_alert           |
+      | node_alert_warning   |
+      | node_disk_high       |
+      | node_stamp_stale     |
+      | node_service_down    |
 
   Scenario: A need that left ready is drift until a walk finds it ready again
     Given the convergence engine's walks found
@@ -628,3 +635,97 @@ Feature: Rules over the facts
     And it prints "sender_silent	version 3	critical"
     And it prints "storage_errors	version 1	warning"
     And it prints "cold_start_share	version 1	info"
+
+  Scenario: A node offline in the probe's latest two passes is silent; one offline once, or back online, is not
+    Given the node probe recorded
+      | at    | node         | online |
+      | 10:10 | photos       | true   |
+      | 10:15 | photos       | false  |
+      | 10:20 | photos       | false  |
+      | 10:15 | viewer-un65u | false  |
+      | 10:20 | viewer-un65u | true   |
+      | 10:15 | schryer-home | true   |
+      | 10:20 | schryer-home | false  |
+    When the rule "node_silent" runs at 10:22
+    Then the result is:
+      | subject           | project    | offline_since |
+      | schryer-eu/photos | schryer-eu | 10:15         |
+
+  Scenario: A node online whose Netdata the probe couldn't read twice is unreadable; an offline one is node_silent's
+    Given the node probe recorded
+      | at    | node         | online | netdata_ok | netdata_error |
+      | 10:15 | photos       | true   | false      | timed out     |
+      | 10:20 | photos       | true   | false      | timed out     |
+      | 10:15 | schryer-home | false  | false      | offline       |
+      | 10:20 | schryer-home | false  | false      | offline       |
+      | 10:15 | viewer-un65u | true   | false      | timed out     |
+      | 10:20 | viewer-un65u | true   | true       |               |
+    When the rule "node_unreadable" runs at 10:22
+    Then the result is:
+      | subject           | netdata_error |
+      | schryer-eu/photos | timed out     |
+
+  Scenario: The node probe recording nothing for 16 minutes is silent; 10 minutes is not
+    Given the node probe recorded
+      | at    | node   |
+      | 10:04 | photos |
+    When the rule "node_probe_silent" runs at 10:20
+    Then the result is:
+      | subject    |
+      | node-probe |
+    When the rule "node_probe_silent" runs at 10:14
+    Then the result is empty
+
+  Scenario: Netdata's alarms raised in the latest pass, CRITICAL apart from WARNING, one signal per alarm
+    Given the node probe checked
+      | at    | node   | kind  | name             | value | status   |
+      | 10:15 | photos | alarm | ram_in_use       | 95    | CRITICAL |
+      | 10:20 | photos | alarm | disk_space_usage | 91.2  | CRITICAL |
+      | 10:20 | photos | alarm | cpu_temp         | 81    | WARNING  |
+      | 10:20 | photos | disk  | /                | 91.2  |          |
+    When the rule "node_alert" runs at 10:22
+    Then the result is:
+      | subject                            | value |
+      | schryer-eu/photos/disk_space_usage | 91.2  |
+    When the rule "node_alert_warning" runs at 10:22
+    Then the result is:
+      | subject                    |
+      | schryer-eu/photos/cpu_temp |
+
+  Scenario: A mount at 85% or more in the latest pass is high, and the thresholds can move it
+    Given the node probe checked
+      | at    | node   | kind | name | value |
+      | 10:15 | photos | disk | /mnt | 99    |
+      | 10:20 | photos | disk | /    | 85    |
+      | 10:20 | photos | disk | /mnt | 25    |
+    When the rule "node_disk_high" runs at 10:22
+    Then the result is:
+      | subject             | used_percent |
+      | schryer-eu/photos:/ | 85.0         |
+    Given the thresholds are "{version: 2, rules: {node_disk_high: {used_percent: 90}}}"
+    When the rule "node_disk_high" runs at 10:22
+    Then the result is empty
+
+  Scenario: A stamp older than its own limit is stale
+    Given the node probe checked
+      | at    | node   | kind  | name       | value | limit_value |
+      | 10:20 | photos | stamp | backup     | 2200  | 2160        |
+      | 10:20 | photos | stamp | prune      | 600   | 2160        |
+      | 10:20 | photos | stamp | heal-links | 31    | 30          |
+    When the rule "node_stamp_stale" runs at 10:22
+    Then the result is:
+      | subject                       | age_minutes | limit_minutes |
+      | schryer-eu/photos:backup      | 2200.0      | 2160.0        |
+      | schryer-eu/photos:heal-links  | 31.0        | 30.0          |
+
+  Scenario: A local HTTP check failing in the latest two passes is down; once is not yet
+    Given the node probe checked
+      | at    | node   | kind | name   | value |
+      | 10:15 | photos | http | immich | 0     |
+      | 10:20 | photos | http | immich | 0     |
+      | 10:15 | other  | http | immich | 1     |
+      | 10:20 | other  | http | immich | 0     |
+    When the rule "node_service_down" runs at 10:22
+    Then the result is:
+      | subject                  | failing_since |
+      | schryer-eu/photos:immich | 10:15         |

@@ -1,0 +1,4 @@
+{
+  "category": "added",
+  "change": "Node health: the node probe (python -m observability.nodes, a Deployment with a userspace tailnet sidecar tagged node-health) reads each watched node's tailnet status and Netdata every five minutes, appends node_probes and node_checks rows, and writes the heartbeat for itself and for each node that passed its paging checks; the facts node_probes and node_checks, and the rules node_silent, node_unreadable, node_probe_silent, node_alert, node_alert_warning, node_disk_high, node_stamp_stale and node_service_down; configured by NODE_PROBE"
+}

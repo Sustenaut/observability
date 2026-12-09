@@ -1,0 +1,17 @@
+[
+  {"name": "probed_at", "type": "TIMESTAMP", "mode": "REQUIRED", "description": "When the probe finished reading this node"},
+  {"name": "pass", "type": "STRING", "mode": "REQUIRED", "description": "The probe pass that read it, so every node read in one pass shares it"},
+  {"name": "tailnet", "type": "STRING", "mode": "REQUIRED", "description": "The tailnet's name, as the probe's status names it"},
+  {"name": "node", "type": "STRING", "mode": "REQUIRED", "description": "The node's short tailnet name; with its tag, the rules' subject <tag>/<node>"},
+  {"name": "fqdn", "type": "STRING", "mode": "REQUIRED", "description": "The node's full tailnet (MagicDNS) name"},
+  {"name": "tags", "type": "STRING", "mode": "REPEATED", "description": "The node's tailnet tags, without tag:"},
+  {"name": "tag", "type": "STRING", "mode": "NULLABLE", "description": "The watched tag it was read for, without tag:; with node, the rules' subject <tag>/<node>"},
+  {"name": "project", "type": "STRING", "mode": "NULLABLE", "description": "The project its tag maps to in release-state; empty when no tag maps"},
+  {"name": "online", "type": "BOOLEAN", "mode": "REQUIRED", "description": "Online in the probe's tailnet status (the control plane's view)"},
+  {"name": "last_seen", "type": "TIMESTAMP", "mode": "NULLABLE", "description": "LastSeen from the probe's tailnet status; empty while the peer is connected"},
+  {"name": "netdata_ok", "type": "BOOLEAN", "mode": "REQUIRED", "description": "Whether Netdata's alarms and filtered metrics were both read"},
+  {"name": "netdata_error", "type": "STRING", "mode": "NULLABLE", "description": "What the failed read found, such as timed out or HTTP 404; empty when read"},
+  {"name": "metrics", "type": "JSON", "mode": "NULLABLE", "description": "The allow-listed Netdata metrics read, by name"},
+  {"name": "alarms", "type": "JSON", "mode": "NULLABLE", "description": "Netdata's raised alarms: name, status, value, since"},
+  {"name": "paging_ok", "type": "BOOLEAN", "mode": "REQUIRED", "description": "Whether the node passed its paging checks, so the probe beat for it as a sender"}
+]

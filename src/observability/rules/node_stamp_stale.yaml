@@ -1,0 +1,21 @@
+id: node_stamp_stale
+version: 1
+severity: critical
+summary: A stamp file on a watched node (a backup's, a prune's, the link healer's) older than its limit in the node probe's latest pass.
+# Each job touches its stamp when it succeeds, so an old stamp is a job that stopped
+# succeeding. The limit is each stamp's own, from NODE_PROBE (release-state), as the
+# jobs run hourly to daily: Kuma A's push monitors, moved here.
+lookback_minutes: 30
+query: |
+  WITH latest AS (
+    SELECT tag, node, MAX(probed_at) AS at FROM {{fact:node_checks}} GROUP BY tag, node
+  )
+  SELECT
+    CONCAT(c.tag, '/', c.node, ':', c.name) AS subject,
+    ANY_VALUE(c.project) AS project,
+    MAX(c.value) AS age_minutes,
+    MAX(c.limit_value) AS limit_minutes
+  FROM {{fact:node_checks}} AS c
+  JOIN latest ON latest.tag = c.tag AND latest.node = c.node AND latest.at = c.probed_at
+  WHERE c.kind = 'stamp' AND c.value > c.limit_value
+  GROUP BY c.tag, c.node, c.name

@@ -154,6 +154,11 @@ def probe_found(warehouse: Warehouse, target: str, clock: str) -> None:
     warehouse.uptime_probes([{"at": f"{clock}:00", "target": target, "up": "true"}])
 
 
+@given(parsers.parse('the node probe found "{node}" healthy at {clock}'))
+def node_found(warehouse: Warehouse, node: str, clock: str) -> None:
+    warehouse.node_probes([{"at": f"{clock}:00", "node": node}])
+
+
 @given(parsers.parse('the dataset "{dataset}" holds "{fixture}"'))
 def holds(warehouse: Warehouse, dataset: str, fixture: str) -> None:
     warehouse.load(dataset, fixture)

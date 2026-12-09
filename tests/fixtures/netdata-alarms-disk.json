@@ -1,0 +1,12 @@
+{
+ "_hand_written": "Netdata /api/v1/alarms (active only), shaped from its API documentation; hand-written. Replace with a recording of a raised alarm from the photos server once it joins the tailnet.",
+ "hostname": "photos",
+ "alarms": {
+  "disk_space._.disk_space_usage": {
+   "name": "disk_space_usage",
+   "chart": "disk_space._",
+   "status": "CRITICAL",
+   "value": 91.2
+  }
+ }
+}

@@ -1,0 +1,26 @@
+id: node_service_down
+version: 1
+severity: critical
+summary: A local HTTP check on a watched node (such as Immich's ping) failing in the node probe's latest failed_runs passes (2 by default).
+# The node stops beating as itself while one fails, so the SLA block pages; this says
+# which service. Fewer rows than failed_runs is not down yet.
+params:
+  failed_runs: 2
+lookback_minutes: 60
+query: |
+  WITH newest AS (
+    SELECT
+      *,
+      ROW_NUMBER() OVER (PARTITION BY tag, node, name ORDER BY probed_at DESC) AS n
+    FROM {{fact:node_checks}}
+    WHERE kind = 'http'
+  )
+  SELECT
+    CONCAT(tag, '/', node, ':', name) AS subject,
+    ANY_VALUE(project) AS project,
+    MIN(probed_at) AS failing_since
+  FROM newest
+  WHERE n <= CAST({{param:failed_runs}} AS INT64)
+  GROUP BY tag, node, name
+  HAVING COUNT(*) = CAST({{param:failed_runs}} AS INT64)
+    AND MAX(value) = 0

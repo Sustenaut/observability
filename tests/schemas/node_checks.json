@@ -1,0 +1,12 @@
+[
+  {"name": "probed_at", "type": "TIMESTAMP", "mode": "REQUIRED", "description": "When the probe finished reading this node"},
+  {"name": "pass", "type": "STRING", "mode": "REQUIRED", "description": "The probe pass that read it, as in node_probes"},
+  {"name": "node", "type": "STRING", "mode": "REQUIRED", "description": "The node's short tailnet name"},
+  {"name": "tag", "type": "STRING", "mode": "REQUIRED", "description": "The node's watched tag, without tag:; with node, the rules' subject <tag>/<node>"},
+  {"name": "project", "type": "STRING", "mode": "NULLABLE", "description": "The project its tag maps to; empty when none does"},
+  {"name": "kind", "type": "STRING", "mode": "REQUIRED", "description": "disk, stamp, http or alarm"},
+  {"name": "name", "type": "STRING", "mode": "REQUIRED", "description": "What was checked: a mount, a stamp's name, an HTTP check's name, or a Netdata alarm's name"},
+  {"name": "value", "type": "FLOAT", "mode": "NULLABLE", "description": "disk: percent used; stamp: age in minutes; http: 1 answered as expected, 0 not; alarm: Netdata's value"},
+  {"name": "limit_value", "type": "FLOAT", "mode": "NULLABLE", "description": "stamp: the most minutes it may age, from the probe's configuration; otherwise empty"},
+  {"name": "status", "type": "STRING", "mode": "NULLABLE", "description": "alarm: WARNING or CRITICAL as Netdata raised it; otherwise empty"}
+]

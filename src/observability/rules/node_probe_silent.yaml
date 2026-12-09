@@ -1,0 +1,17 @@
+id: node_probe_silent
+version: 1
+severity: critical
+summary: The node probe has recorded nothing for more than its silent_minutes (15 by default), so no node's health is known.
+# One subject, node-probe: it reads every node every five minutes, so fifteen minutes
+# is three passes missed. Its own heartbeat pages first; with it, every node's beat
+# stops at once, so this says why they all went quiet.
+params:
+  silent_minutes: 15
+lookback_minutes: 60
+query: |
+  SELECT
+    'node-probe' AS subject,
+    MAX(probed_at) AS last_probed_at
+  FROM {{fact:node_probes}}
+  HAVING MAX(probed_at) IS NULL
+    OR MAX(probed_at) < TIMESTAMP_SUB({{now}}, INTERVAL CAST({{param:silent_minutes}} * 60 AS INT64) SECOND)

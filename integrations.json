@@ -29,6 +29,7 @@
         ".github/workflows/deploy.yml",
         "k8s/evaluator.yaml",
         "k8s/kustomization.yaml",
+        "k8s/node-probe.yaml",
         "k8s/page.yaml"
       ],
       "mode": "required"
@@ -44,6 +45,7 @@
       "plugin": "google.bigquery",
       "paths": [
         "src/observability/bigquery.py",
+        "src/observability/nodes.py",
         "src/observability/uptime.py"
       ],
       "mode": "required"
@@ -52,7 +54,16 @@
       "plugin": "google.cloud",
       "paths": [
         ".github/workflows/deploy.yml",
-        "k8s/google-credential.yaml"
+        "k8s/google-credential.yaml",
+        "k8s/node-probe.yaml",
+        "src/observability/nodes.py"
+      ],
+      "mode": "required"
+    },
+    {
+      "plugin": "google.monitoring",
+      "paths": [
+        "src/observability/nodes.py"
       ],
       "mode": "required"
     },
@@ -91,7 +102,8 @@
     {
       "plugin": "tailscale.tailnet",
       "paths": [
-        "pubrules.json"
+        "pubrules.json",
+        "src/observability/nodes.py"
       ],
       "mode": "required"
     }
