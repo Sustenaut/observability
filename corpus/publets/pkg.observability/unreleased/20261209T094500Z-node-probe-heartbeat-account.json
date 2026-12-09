@@ -1,0 +1,4 @@
+{
+  "category": "fixed",
+  "change": "The node probe writes its heartbeat as sustenaut-heartbeat, the account every sender writes the metric as (NODE_PROBE_HEARTBEAT_CREDENTIAL_FILE), not as observability-node-probe, which may not write metrics: Cloud Monitoring answered 403"
+}

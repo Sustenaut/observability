@@ -69,6 +69,10 @@ DATASET = "NODE_PROBE_DATASET"
 # The Google project the heartbeat metric is written in.
 METRIC_PROJECT = "NODE_PROBE_METRIC_PROJECT"
 GOOGLE_FILE = "OBSERVABILITY_GOOGLE_CREDENTIAL_FILE"
+# The heartbeat's own credential: sustenaut-heartbeat, the one account every sender writes
+# the metric as (shared-infra's services-identity.tf), which may write metrics and nothing else.
+HEARTBEAT_FILE = "NODE_PROBE_HEARTBEAT_CREDENTIAL_FILE"
+HEARTBEAT_SCOPE = "https://www.googleapis.com/auth/monitoring.write"
 # The suite points these at local stand-ins.
 BIGQUERY_API = "NODE_PROBE_BIGQUERY_API"
 # A token server answering {"access_token"} to a GET, in place of Workload Identity:
@@ -381,9 +385,10 @@ def fetched_token(url: str, timeout: float) -> Callable[[], str]:
     return token
 
 
-def google_token(path: str) -> Callable[[], str]:
-    """The node probe's Google token: its pod's projected token, traded through
-    Workload Identity for observability-node-probe's (no key)."""
+def google_token(path: str, scope: str = SCOPE) -> Callable[[], str]:
+    """A Google token for the node probe: its pod's projected token, traded through
+    Workload Identity for the account the credential at `path` names (no key):
+    observability-node-probe's for BigQuery, sustenaut-heartbeat's for the heartbeat."""
     if os.environ.get(TOKEN_API):
         return fetched_token(os.environ[TOKEN_API], 10.0)
     from integrations.calls import Caller  # noqa: PLC0415 - the deployed probe's dependency
@@ -391,10 +396,11 @@ def google_token(path: str) -> Callable[[], str]:
 
     from observability.cli import credential  # noqa: PLC0415
 
-    return token(Caller("Sustenaut/observability", SELF), credential(path), scope=SCOPE)
+    return token(Caller("Sustenaut/observability", SELF), credential(path), scope=scope)
 
 
-def one_pass(cfg: Config, args: argparse.Namespace, token: Callable[[], str]) -> int:
+def one_pass(cfg: Config, args: argparse.Namespace, token: Callable[[], str],
+             beat_token: Callable[[], str] | None = None) -> int:
     """One pass: status, every node's Netdata, the rows, the beats. 1 when it recorded nothing."""
     at = datetime.now(timezone.utc)
     pass_id = f"{at.strftime('%Y%m%dT%H%M%SZ')}-{uuid.uuid4().hex[:8]}"
@@ -434,7 +440,7 @@ def one_pass(cfg: Config, args: argparse.Namespace, token: Callable[[], str]) ->
     points = beats(metric_project, readings, at, recorded=recorded)
     if points:
         try:
-            beat(bearer, metric_project, points, args.timeout)
+            beat(beat_token() if beat_token else bearer, metric_project, points, args.timeout)
         except (urllib.error.URLError, OSError, ValueError) as error:
             # A missed beat is what the SLA block alerts on.
             print(f"nodes: the heartbeat could not be written: {error}", file=sys.stderr)
@@ -450,12 +456,13 @@ def main(argv: list[str] | None = None, *, token: Callable[[], str] | None = Non
     try:
         cfg = config(os.environ.get(CONFIG, ""))
         given = token or google_token(os.environ.get(GOOGLE_FILE, ""))
+        beat_given = token or google_token(os.environ.get(HEARTBEAT_FILE, ""), HEARTBEAT_SCOPE)
     except ValueError as error:
         print(f"nodes: {error}", file=sys.stderr)
         return 2
     while True:
         started = time.monotonic()
-        code = one_pass(cfg, args, given)
+        code = one_pass(cfg, args, given, beat_given)
         if args.once or code == 2:
             return code
         time.sleep(max(0.0, EVERY_SECONDS - (time.monotonic() - started)))
