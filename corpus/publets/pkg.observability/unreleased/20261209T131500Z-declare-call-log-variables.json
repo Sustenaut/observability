@@ -1,0 +1,4 @@
+{
+  "category": "added",
+  "change": "pubrules.json declares CALL_LOG_DEADLINE_SECONDS and CALL_LOG_METRIC_SECONDS, which the owner's state gives every SLA service with senders, now that the node probe is the sender observability/node-probe. Nothing reads them"
+}

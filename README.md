@@ -301,6 +301,12 @@ a credential. Every five minutes the probe:
 A tag mapped to `null` is watched and recorded but never beats, so its nodes never page
 (for a node that is only being tried out).
 
+The probe's own heartbeat is the SLA block's sender `observability/node-probe`, so the
+owner's state gives this repository `CALL_LOG_DEADLINE_SECONDS` and
+`CALL_LOG_METRIC_SECONDS` as it gives every service with senders. Nothing here reads
+them (the probe beats every pass, on its own five-minute schedule); they are declared
+so the state may set them.
+
 The sidecar keeps its tailnet state on the `node-probe-tailscale` volume and joins with
 a one-time key. If that volume is lost, the key is already spent: rejoining needs a fresh
 key (`terraform apply -replace=tailscale_tailnet_key.node_probe` in shared-infra, from CI)
