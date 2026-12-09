@@ -1,5 +1,5 @@
 {
- "_hand_written": "Netdata allmetrics for a home node with Netdata's stock charts only; hand-written.",
+ "_hand_written": "Netdata allmetrics for a home node with Netdata's stock charts only; hand-written. Replace with a recording from viewer-un65u once its Netdata is on the tailnet (see the README's Node health section).",
  "disk_space._": {
   "name": "disk_space._",
   "family": "/",

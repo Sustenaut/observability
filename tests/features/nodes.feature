@@ -89,12 +89,22 @@ Feature: The node probe
     And stderr mentions "the tailnet status could not be read"
     And the "bigquery" service was asked nothing
 
-  Scenario: Rows BigQuery refuses fail the run, and nothing beats
+  Scenario: Rows BigQuery refuses fail the run; healthy nodes still beat, the probe doesn't
     Given "photos" Netdata answers with the hand-written "netdata-photos" and no alarm
+    And "viewer-un65u" Netdata answers with the hand-written "netdata-viewer" and no alarm
     And BigQuery refuses every node row as "invalid"
     When I run "python3 -m observability.nodes --once --timeout 1"
     Then the exit code is 1
     And stderr mentions "BigQuery refused 3 of 3 node_probes rows: invalid"
+    And Cloud Monitoring was sent heartbeats for
+      | project    | sender       |
+      | schryer-eu | photos       |
+      | schryer-eu | viewer-un65u |
+
+  Scenario: When nothing is recorded and no node passed, nothing beats
+    Given BigQuery refuses every node row as "invalid"
+    When I run "python3 -m observability.nodes --once --timeout 1"
+    Then the exit code is 1
     And the "monitoring" service was asked nothing
 
   Scenario Outline: A bad NODE_PROBE is refused before anything is read

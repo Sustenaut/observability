@@ -337,15 +337,17 @@ def insert(token: str, dataset: tuple[str, str], table: str, entries: list[dict]
                       f"{', '.join(reasons) or 'no reason given'}")
 
 
-def beats(project_id: str, readings: list[Reading], at: datetime) -> list[dict]:
-    """The heartbeat's points: the probe's own, and each node's that passed its paging checks."""
+def beats(project_id: str, readings: list[Reading], at: datetime, *, recorded: bool = True) -> list[dict]:
+    """The heartbeat's points: each node's that passed its paging checks, and the probe's
+    own only when the pass was recorded. A recording failure (a BigQuery outage) then
+    pages once, as the probe's silence, not once per node as well."""
     def series(project: str, sender: str) -> dict:
         return {"metric": {"type": HEARTBEAT, "labels": {"project": project, "sender": sender, "instance": sender}},
                 "resource": {"type": "global", "labels": {"project_id": project_id}},
                 "points": [{"interval": {"endTime": at.isoformat().replace("+00:00", "Z")},
                             "value": {"int64Value": "1"}}]}
 
-    out = [series("observability", SELF)]
+    out = [series("observability", SELF)] if recorded else []
     out += [series(r.project, r.peer.node) for r in readings if r.paging_ok and r.project]
     return out
 
@@ -412,21 +414,29 @@ def one_pass(cfg: Config, args: argparse.Namespace, token: Callable[[], str]) ->
     probes, found_checks = rows(readings, tailnet(found), pass_id, at)
     try:
         bearer = token()
+    except (urllib.error.URLError, OSError, ValueError) as error:
+        print(f"nodes: no Google token: {error}", file=sys.stderr)
+        return 1
+    recorded = True
+    try:
         insert(bearer, (parts[0], parts[1]), "node_probes", probes, lambda e: f"{e['pass']}/{e['node']}", args.timeout)
         insert(bearer, (parts[0], parts[1]), "node_checks", found_checks,
                lambda e: f"{e['pass']}/{e['node']}/{e['kind']}/{e['name']}", args.timeout)
+        print(f"nodes: recorded {len(probes)} nodes and {len(found_checks)} checks in {dataset}")
     except (urllib.error.URLError, OSError, ValueError) as error:
+        # The nodes that passed still beat; only the probe's own beat is held back.
         print(f"nodes: recording to {dataset} failed: {error}", file=sys.stderr)
-        return 1
-    print(f"nodes: recorded {len(probes)} nodes and {len(found_checks)} checks in {dataset}")
-    try:
-        beat(bearer, os.environ.get(METRIC_PROJECT) or parts[0], beats(os.environ.get(METRIC_PROJECT) or parts[0],
-                                                                      readings, at), args.timeout)
-    except (urllib.error.URLError, OSError, ValueError) as error:
-        # A missed beat is what the SLA block alerts on; the rows are recorded.
-        print(f"nodes: the heartbeat could not be written: {error}", file=sys.stderr)
-        return 1
-    return 0
+        recorded = False
+    metric_project = os.environ.get(METRIC_PROJECT) or parts[0]
+    points = beats(metric_project, readings, at, recorded=recorded)
+    if points:
+        try:
+            beat(bearer, metric_project, points, args.timeout)
+        except (urllib.error.URLError, OSError, ValueError) as error:
+            # A missed beat is what the SLA block alerts on.
+            print(f"nodes: the heartbeat could not be written: {error}", file=sys.stderr)
+            return 1
+    return 0 if recorded else 1
 
 
 def main(argv: list[str] | None = None, *, token: Callable[[], str] | None = None) -> int:

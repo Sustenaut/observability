@@ -290,14 +290,25 @@ a credential. Every five minutes the probe:
   page", not only "it is up"**, so the SLA block's absence alert pages through iLert
   when a node goes down, its Netdata stops answering, or a local service fails. The
   signals above carry the detail to Slack. When the probe itself stops, its own beat
-  pages first, and every node's stops with it.
+  pages first, and every node's stops with it. When only the recording fails (a
+  BigQuery outage), the nodes that passed still beat and only the probe's own beat is
+  held back, so the outage pages once.
 
 `NODE_PROBE` is a repository variable, JSON: `tags` maps each watched tag (without
 `tag:`) to its project; `filter` is Netdata's chart pattern; `stamps` lists each stamp's
 `name`, `chart`, `dimension` and `max_age_minutes`; `http` lists each check's `name`,
 `chart` and `dimension`. A check a node's Netdata doesn't chart is not that node's.
+A tag mapped to `null` is watched and recorded but never beats, so its nodes never page
+(for a node that is only being tried out).
+
+The sidecar keeps its tailnet state on the `node-probe-tailscale` volume and joins with
+a one-time key. If that volume is lost, the key is already spent: rejoining needs a fresh
+key (`terraform apply -replace=tailscale_tailnet_key.node_probe` in shared-infra, from CI)
+moved into Bitwarden's `node-probe-tailnet-key` again.
 Netdata's answers in the suite are hand-written from its API documentation, and are to
-be replaced by recordings once the first node is on the tailnet.
+be replaced by recordings once the first node is on the tailnet: on the node, save
+`curl -s 'http://127.0.0.1:19999/api/v1/allmetrics?format=json&filter=<NODE_PROBE filter>'`
+(and `/api/v1/alarms`) over the fixture, and drop its `_hand_written` note.
 
 ### Signal integrity
 
