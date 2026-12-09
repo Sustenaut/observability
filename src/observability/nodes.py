@@ -53,7 +53,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlunsplit
 
 CONFIG = "NODE_PROBE"
 # The sidecar's LocalAPI socket, on the volume the two containers share.
@@ -63,6 +63,7 @@ DEFAULT_SOCKET = "/var/run/tailscale/tailscaled.sock"
 PROXY = "NODE_PROBE_PROXY"
 DEFAULT_PROXY = "http://127.0.0.1:1055"
 NETDATA_PORT = 19999
+NETDATA_SCHEME = "http"
 # Where rows go: project.dataset, which holds node_probes and node_checks.
 DATASET = "NODE_PROBE_DATASET"
 # The Google project the heartbeat metric is written in.
@@ -224,7 +225,10 @@ def watched(peer: Peer, cfg: Config) -> tuple[str, str | None] | None:
 
 
 def netdata(opener: urllib.request.OpenerDirector, host: str, path: str, timeout: float) -> Any:
-    request = urllib.request.Request(f"http://{host}:{NETDATA_PORT}{path}", headers={"User-Agent": USER_AGENT})
+    # Plain HTTP inside the tailnet: WireGuard already encrypts and authenticates the
+    # path, and Netdata on a node serves no TLS. The grant allows this port alone.
+    request = urllib.request.Request(urlunsplit((NETDATA_SCHEME, f"{host}:{NETDATA_PORT}", *path.partition("?")[::2], "")),
+                                     headers={"User-Agent": USER_AGENT})
     with opener.open(request, timeout=timeout) as response:
         return json.loads(response.read() or b"{}")
 
