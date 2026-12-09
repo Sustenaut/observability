@@ -133,8 +133,13 @@ spec:
           env:
             - name: TS_USERSPACE
               value: "true"
+            # A directory of its own inside the volume: tailscaled makes its state
+            # directory 0700 and so must own it, and k3s's local-path volume is
+            # root's (2777, its fsGroup unapplied). On the volume's root chmod
+            # fails, the state is held in memory, and tailscaled stays in NoState,
+            # so it never logs in and the probe finds no socket.
             - name: TS_STATE_DIR
-              value: /var/lib/tailscale
+              value: /var/lib/tailscale/state
             # Its state is on the volume, not a Secret: it gets no Kubernetes API token.
             - name: TS_KUBE_SECRET
               value: ""

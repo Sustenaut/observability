@@ -1,0 +1,4 @@
+{
+  "category": "fixed",
+  "change": "The node probe's tailscale sidecar keeps its state in a directory of its own on the volume, so it logs in: on k3s's local-path volume, root's, tailscaled could not make the volume's root its state directory and stayed in NoState"
+}
