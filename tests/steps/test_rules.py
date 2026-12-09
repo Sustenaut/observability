@@ -57,6 +57,18 @@ def probes_recorded(warehouse: Warehouse, datatable: list[list[str]]) -> None:
     warehouse.uptime_probes([{c: v for c, v in zip(columns, row) if v} for row in rows])
 
 
+@given("the node probe recorded")
+def nodes_recorded(warehouse: Warehouse, datatable: list[list[str]]) -> None:
+    columns, *rows = datatable
+    warehouse.node_probes([{c: v for c, v in zip(columns, row) if v} for row in rows])
+
+
+@given("the node probe checked")
+def nodes_checked(warehouse: Warehouse, datatable: list[list[str]]) -> None:
+    columns, *rows = datatable
+    warehouse.node_checks([{c: v for c, v in zip(columns, row) if v} for row in rows])
+
+
 @given("Cloud Monitoring sent the incidents")
 def incidents_sent(warehouse: Warehouse, datatable: list[list[str]]) -> None:
     columns, *rows = datatable

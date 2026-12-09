@@ -1,0 +1,21 @@
+id: node_alert
+version: 1
+severity: critical
+summary: A Netdata alarm raised CRITICAL on a watched node in the node probe's latest pass.
+# Netdata's stock health checks (SMART and NVMe, temperatures, memory errors, disk)
+# count here without redoing them: their thresholds are Netdata's on purpose, and this
+# rule decides what counts. One signal per alarm, by name, so a node's alarms open and
+# end apart; it ends with the first pass that no longer finds it raised.
+lookback_minutes: 30
+query: |
+  WITH latest AS (
+    SELECT tag, node, MAX(probed_at) AS at FROM {{fact:node_checks}} GROUP BY tag, node
+  )
+  SELECT
+    CONCAT(c.tag, '/', c.node, '/', c.name) AS subject,
+    ANY_VALUE(c.project) AS project,
+    MAX(c.value) AS value
+  FROM {{fact:node_checks}} AS c
+  JOIN latest ON latest.tag = c.tag AND latest.node = c.node AND latest.at = c.probed_at
+  WHERE c.kind = 'alarm' AND c.status = 'CRITICAL'
+  GROUP BY c.tag, c.node, c.name

@@ -1,0 +1,28 @@
+id: node_silent
+version: 1
+severity: critical
+summary: A watched tailnet node the control plane had offline in the node probe's latest offline_runs passes (2 by default).
+# Node health: Tailscale says whether a node is up. The probe records every watched
+# node every pass, online or not, so a node's newest rows say how it stands; fewer rows
+# than offline_runs is not silent yet. Its page comes from the SLA block (the probe
+# beats as the node only while it passes its paging checks); this signal carries why.
+params:
+  offline_runs: 2
+lookback_minutes: 60
+query: |
+  WITH newest AS (
+    SELECT
+      *,
+      ROW_NUMBER() OVER (PARTITION BY tag, node ORDER BY probed_at DESC) AS n
+    FROM {{fact:node_probes}}
+  )
+  SELECT
+    CONCAT(tag, '/', node) AS subject,
+    ANY_VALUE(project) AS project,
+    MAX(last_seen) AS last_seen,
+    MIN(probed_at) AS offline_since
+  FROM newest
+  WHERE n <= CAST({{param:offline_runs}} AS INT64)
+  GROUP BY tag, node
+  HAVING COUNT(*) = CAST({{param:offline_runs}} AS INT64)
+    AND COUNTIF(online) = 0

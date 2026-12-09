@@ -13,7 +13,12 @@ import sqlglot
 
 HERE = Path(__file__).resolve().parent.parent
 DAY = "2026-11-01"
-TYPES = {"STRING": "VARCHAR", "INTEGER": "BIGINT", "BOOLEAN": "BOOLEAN", "TIMESTAMP": "TIMESTAMP"}
+TYPES = {"STRING": "VARCHAR", "INTEGER": "BIGINT", "BOOLEAN": "BOOLEAN", "TIMESTAMP": "TIMESTAMP", "FLOAT": "DOUBLE",
+         "JSON": "VARCHAR"}
+
+
+def column(c: dict) -> str:
+    return f'"{c["name"]}" {TYPES[c["type"]]}{"[]" if c.get("mode") == "REPEATED" else ""}'
 
 
 def schema(table: str) -> list[dict]:
@@ -62,6 +67,9 @@ class Warehouse:
         # And the uptime probe's rows.
         self.uptime_probes([])
         self.incidents([])
+        # And the node probe's.
+        self.node_probes([])
+        self.node_checks([])
 
     def load(self, dataset: str, fixture: str) -> None:
         self.hold(dataset, json.loads((HERE / "fixtures" / f"{fixture}.json").read_text()), fixture)
@@ -182,6 +190,40 @@ class Warehouse:
                     "up": up}
             self.db.execute(f"INSERT INTO observability.uptime_probes VALUES ({', '.join('?' * len(names))})",
                             [full[n] for n in names])
+
+    def _table(self, table: str) -> list[str]:
+        """observability.<table>, made from tests/schemas once; its column names."""
+        self._observability()
+        if f"observability.{table}" not in self.made:
+            self.db.execute(f"CREATE TABLE observability.{table} ({', '.join(column(c) for c in schema(table))})")
+            self.made.add(f"observability.{table}")
+        return [c["name"] for c in schema(table)]
+
+    def node_probes(self, rows: list[dict]) -> None:
+        """observability.node_probes, holding these rows: a pass's time as the fixtures' clock."""
+        names = self._table("node_probes")
+        for n, row in enumerate(rows):
+            online, read = row.get("online", "true") == "true", row.get("netdata_ok", "true") == "true"
+            full = {"probed_at": moment(row["at"]), "pass": f"pass-{row['at']}", "tailnet": "example.github",
+                    "fqdn": f"{row['node']}.example.tailnet.test", "tags": [row.get("tag", "schryer-eu")],
+                    "tag": "schryer-eu", "project": "schryer-eu", "last_seen": None, "netdata_error": None,
+                    "metrics": "{}", "alarms": "{}",
+                    **{k: v for k, v in row.items() if k not in ("at", "online", "netdata_ok")},
+                    "online": online, "netdata_ok": read, "paging_ok": online and read}
+            self.db.execute(f"INSERT INTO observability.node_probes VALUES ({', '.join('?' * len(names))})",
+                            [full[c] for c in names])
+
+    def node_checks(self, rows: list[dict]) -> None:
+        """observability.node_checks, holding these rows: a pass's time as the fixtures' clock."""
+        names = self._table("node_checks")
+        for row in rows:
+            full = {"probed_at": moment(row["at"]), "pass": f"pass-{row['at']}", "tag": "schryer-eu",
+                    "project": "schryer-eu", "value": None, "limit_value": None, "status": None,
+                    **{k: v for k, v in row.items() if k != "at"}}
+            for number in ("value", "limit_value"):
+                full[number] = float(full[number]) if full[number] not in (None, "") else None
+            self.db.execute(f"INSERT INTO observability.node_checks VALUES ({', '.join('?' * len(names))})",
+                            [full[c] for c in names])
 
     def typed(self, bigquery_sql: str) -> tuple[list[tuple[str, str]], list[tuple]]:
         """Each column's name and DuckDB type, and the rows."""

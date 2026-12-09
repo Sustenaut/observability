@@ -1,0 +1,19 @@
+id: node_disk_high
+version: 1
+severity: warning
+summary: A mount on a watched node at or above used_percent full (85 by default) in the node probe's latest pass.
+lookback_minutes: 30
+params:
+  used_percent: 85
+query: |
+  WITH latest AS (
+    SELECT tag, node, MAX(probed_at) AS at FROM {{fact:node_checks}} GROUP BY tag, node
+  )
+  SELECT
+    CONCAT(c.tag, '/', c.node, ':', c.name) AS subject,
+    ANY_VALUE(c.project) AS project,
+    MAX(c.value) AS used_percent
+  FROM {{fact:node_checks}} AS c
+  JOIN latest ON latest.tag = c.tag AND latest.node = c.node AND latest.at = c.probed_at
+  WHERE c.kind = 'disk' AND c.value >= {{param:used_percent}}
+  GROUP BY c.tag, c.node, c.name

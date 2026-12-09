@@ -1,0 +1,164 @@
+# The node probe (src/observability/nodes.py): one pod, always on, that reads the
+# watched tailnet nodes every five minutes and records what it finds. Its tailscale
+# sidecar joins the tailnet as tag:node-health in userspace mode (no NET_ADMIN, no
+# device): the probe reads the sidecar's status over the socket the two share, and
+# reaches each node's Netdata through the sidecar's outbound HTTP proxy. Nothing
+# reaches the pod. The sidecar's node state is on the volume node-probe-tailscale, so
+# a restart keeps its node and its one-time key (the Secret node-probe-tailscale,
+# from Bitwarden's node-probe-tailnet-key) is used once. Its Google credential is
+# the ConfigMap node-probe-google-credential: no key.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: node-probe
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: node-probe-tailscale
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 64Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: node-probe-google-credential
+data:
+  credential.json: |
+    {
+      "type": "external_account",
+      "audience": "//iam.googleapis.com/projects/948171295184/locations/global/workloadIdentityPools/services/providers/sustenaut-k3s",
+      "subject_token_type": "urn:ietf:params:oauth:token-type:jwt",
+      "token_url": "https://sts.googleapis.com/v1/token",
+      "credential_source": {"file": "/var/run/secrets/google/token"},
+      "service_account_impersonation_url": "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/observability-node-probe@sustenaut.iam.gserviceaccount.com:generateAccessToken"
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-probe
+spec:
+  replicas: 1
+  # One node on the tailnet at a time, on one volume.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: observability-node-probe
+  template:
+    metadata:
+      labels:
+        app: observability-node-probe
+    spec:
+      serviceAccountName: node-probe
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: probe
+          image: ghcr.io/sustenaut/observability
+          command: ["python", "-m", "observability.nodes"]
+          env:
+            - name: NODE_PROBE_DATASET
+              value: sustenaut.observability
+            - name: NODE_PROBE_SOCKET
+              value: /var/run/tailscale/tailscaled.sock
+            - name: NODE_PROBE_PROXY
+              value: http://127.0.0.1:1055
+            - name: OBSERVABILITY_GOOGLE_CREDENTIAL_FILE
+              value: /etc/google/credential.json
+          envFrom:
+            - configMapRef:
+                name: node-probe-settings
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 192Mi
+          volumeMounts:
+            - name: tailscale-socket
+              mountPath: /var/run/tailscale
+            - name: google-token
+              mountPath: /var/run/secrets/google
+              readOnly: true
+            - name: google-credential
+              mountPath: /etc/google
+              readOnly: true
+        - name: tailscale
+          # tailscale v1.106.4, by digest.
+          image: ghcr.io/tailscale/tailscale@sha256:f35eb2bb8142b452a8f3bd04b163406200c3a28cb11437b539efdec9bad23a9c
+          env:
+            - name: TS_USERSPACE
+              value: "true"
+            - name: TS_STATE_DIR
+              value: /var/lib/tailscale
+            # Its state is on the volume, not a Secret: it gets no Kubernetes API token.
+            - name: TS_KUBE_SECRET
+              value: ""
+            - name: TS_SOCKET
+              value: /var/run/tailscale/tailscaled.sock
+            - name: TS_OUTBOUND_HTTP_PROXY_LISTEN
+              value: 127.0.0.1:1055
+            - name: TS_HOSTNAME
+              value: node-probe
+            - name: TS_AUTH_ONCE
+              value: "true"
+            - name: TS_EXTRA_ARGS
+              value: --advertise-tags=tag:node-health
+            - name: TS_AUTHKEY
+              valueFrom:
+                secretKeyRef:
+                  name: node-probe-tailscale
+                  key: authkey
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 192Mi
+          volumeMounts:
+            - name: tailscale-socket
+              mountPath: /var/run/tailscale
+            - name: tailscale-state
+              mountPath: /var/lib/tailscale
+            - name: tailscale-tmp
+              mountPath: /tmp
+      volumes:
+        - name: tailscale-socket
+          emptyDir: {}
+        - name: tailscale-tmp
+          emptyDir: {}
+        - name: tailscale-state
+          persistentVolumeClaim:
+            claimName: node-probe-tailscale
+        - name: google-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: "//iam.googleapis.com/projects/948171295184/locations/global/workloadIdentityPools/services/providers/sustenaut-k3s"
+                  path: token
+                  expirationSeconds: 3600
+        - name: google-credential
+          configMap:
+            name: node-probe-google-credential

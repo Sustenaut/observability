@@ -256,6 +256,48 @@ query: |
 | `sender_unlisted` | warning | `min_reports: 1` | signal integrity: a sender writing the call log in the last ten hours (an idle sender's heartbeat is eight) that `OBSERVABILITY_SENDERS` doesn't name, under any kind, with at least `min_reports` reports; one signal a sender, subject `project/sender`, whose evidence has its `instances`, `reports`, `first_seen` and `last_seen`. Listing it, or its going quiet for ten hours, ends it |
 | `sender_shared` | warning | `overlap_minutes: 20` | signal integrity: one sender name reporting from two deployments at once, in the last hour: two `generations` of `sender_instances` whose reports overlap for more than `overlap_minutes` (a rollout's old and new ReplicaSets overlap for a few); evidence has the `deployments`, their `generations`, the integrations `versions` and the `longest_overlap_minutes` |
 | `uptime_silent` | critical | `silent_minutes: 15` | the uptime probe having recorded nothing for more than `silent_minutes`, or never: one signal, subject `uptime` |
+| `node_silent` | critical | `offline_runs: 2` | node health: a watched tailnet node the control plane had offline in the node probe's latest `offline_runs` passes; subject `tag/node`, evidence its `project`, `last_seen` and `offline_since` |
+| `node_unreadable` | warning | `failed_runs: 2` | node health: a node online whose Netdata the probe couldn't read in its latest `failed_runs` passes; evidence the `netdata_error` |
+| `node_probe_silent` | critical | `silent_minutes: 15` | node health: the node probe having recorded nothing for more than `silent_minutes`, or never: one signal, subject `node-probe` |
+| `node_alert` | critical | | node health: a Netdata alarm raised CRITICAL in the probe's latest pass, one signal per alarm, subject `tag/node/alarm` |
+| `node_alert_warning` | warning | | the same for an alarm raised WARNING |
+| `node_disk_high` | warning | `used_percent: 85` | node health: a mount at or above `used_percent` full in the latest pass, subject `tag/node:mount` |
+| `node_stamp_stale` | critical | | node health: a stamp file (a backup's, a prune's, the link healer's) older than its own `max_age_minutes` from `NODE_PROBE`, subject `tag/node:stamp` |
+| `node_service_down` | critical | `failed_runs: 2` | node health: a local HTTP check (such as Immich's ping) failing in the latest `failed_runs` passes, subject `tag/node:check` |
+
+### Node health
+
+Tailscale says whether a node is up, Netdata says whether it is healthy, and these
+rules judge both. The node probe (`observability.nodes`, the Deployment `node-probe`)
+runs in the cluster beside a tailscale sidecar in userspace mode, which joins the
+tailnet as `tag:node-health`. The tailnet policy (Sustenaut/shared-infra's
+`infra/tailnet-policy.hujson`) lets it reach the watched nodes' Netdata on tcp:19999,
+and nothing reaches it. Nothing is installed on a node beyond Netdata, and no node holds
+a credential. Every five minutes the probe:
+
+- reads the sidecar's tailnet status: every peer carrying a watched tag, whether the
+  control plane has it online, and when it was last seen;
+- reads each online node's Netdata through the sidecar's outbound proxy: its raised
+  alarms (`/api/v1/alarms`) and the charts `NODE_PROBE` allows
+  (`/api/v1/allmetrics?format=json&filter=...`), giving each mount's disk use, the
+  stamp files' ages (Netdata's `filecheck`) and the local HTTP checks (`httpcheck`);
+- appends a row per node to `observability.node_probes` and a row per check to
+  `observability.node_checks`, streamed in as `observability-node-probe`, which may only
+  append;
+- writes the heartbeat metric for itself (`observability/node-probe`) and, as each node
+  (`<project>/<node>`), for every node that passed its paging checks: online, Netdata
+  read, and every HTTP check answering. **A node's beat means "nothing here needs a
+  page", not only "it is up"**, so the SLA block's absence alert pages through iLert
+  when a node goes down, its Netdata stops answering, or a local service fails. The
+  signals above carry the detail to Slack. When the probe itself stops, its own beat
+  pages first, and every node's stops with it.
+
+`NODE_PROBE` is a repository variable, JSON: `tags` maps each watched tag (without
+`tag:`) to its project; `filter` is Netdata's chart pattern; `stamps` lists each stamp's
+`name`, `chart`, `dimension` and `max_age_minutes`; `http` lists each check's `name`,
+`chart` and `dimension`. A check a node's Netdata doesn't chart is not that node's.
+Netdata's answers in the suite are hand-written from its API documentation, and are to
+be replaced by recordings once the first node is on the tailnet.
 
 ### Signal integrity
 
