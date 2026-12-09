@@ -1,0 +1,4 @@
+{
+  "category": "fixed",
+  "change": "The node probe's sidecar can keep its state: an init step hands its volume's folder to uid 1000, since k3s's local-path volumes ignore fsGroup and the sidecar could not chmod it, so it never signed in"
+}
