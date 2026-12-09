@@ -6,7 +6,8 @@
 # reaches the pod. The sidecar's node state is on the volume node-probe-tailscale, so
 # a restart keeps its node and its one-time key (the Secret node-probe-tailscale,
 # from Bitwarden's node-probe-tailnet-key) is used once. Its Google credential is
-# the ConfigMap node-probe-google-credential: no key.
+# the ConfigMap node-probe-google-credential, and its heartbeat's
+# node-probe-heartbeat-credential (sustenaut-heartbeat): no key.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -36,6 +37,23 @@ data:
       "token_url": "https://sts.googleapis.com/v1/token",
       "credential_source": {"file": "/var/run/secrets/google/token"},
       "service_account_impersonation_url": "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/observability-node-probe@sustenaut.iam.gserviceaccount.com:generateAccessToken"
+    }
+---
+# The heartbeat's: the same pod token, traded for sustenaut-heartbeat, the account every
+# sender writes the heartbeat metric as; it may write metrics and nothing else.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: node-probe-heartbeat-credential
+data:
+  credential.json: |
+    {
+      "type": "external_account",
+      "audience": "//iam.googleapis.com/projects/948171295184/locations/global/workloadIdentityPools/services/providers/sustenaut-k3s",
+      "subject_token_type": "urn:ietf:params:oauth:token-type:jwt",
+      "token_url": "https://sts.googleapis.com/v1/token",
+      "credential_source": {"file": "/var/run/secrets/google/token"},
+      "service_account_impersonation_url": "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/sustenaut-heartbeat@sustenaut.iam.gserviceaccount.com:generateAccessToken"
     }
 ---
 apiVersion: apps/v1
@@ -104,6 +122,8 @@ spec:
               value: http://127.0.0.1:1055
             - name: OBSERVABILITY_GOOGLE_CREDENTIAL_FILE
               value: /etc/google/credential.json
+            - name: NODE_PROBE_HEARTBEAT_CREDENTIAL_FILE
+              value: /etc/google-heartbeat/credential.json
           envFrom:
             - configMapRef:
                 name: node-probe-settings
@@ -126,6 +146,9 @@ spec:
               readOnly: true
             - name: google-credential
               mountPath: /etc/google
+              readOnly: true
+            - name: heartbeat-credential
+              mountPath: /etc/google-heartbeat
               readOnly: true
         - name: tailscale
           # tailscale v1.106.4, by digest.
@@ -189,3 +212,6 @@ spec:
         - name: google-credential
           configMap:
             name: node-probe-google-credential
+        - name: heartbeat-credential
+          configMap:
+            name: node-probe-heartbeat-credential

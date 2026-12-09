@@ -284,7 +284,7 @@ a credential. Every five minutes the probe:
 - appends a row per node to `observability.node_probes` and a row per check to
   `observability.node_checks`, streamed in as `observability-node-probe`, which may only
   append;
-- writes the heartbeat metric for itself (`observability/node-probe`) and, as each node
+- writes the heartbeat metric, as sustenaut-heartbeat like every sender, for itself (`observability/node-probe`) and, as each node
   (`<project>/<node>`), for every node that passed its paging checks: online, Netdata
   read, and every HTTP check answering. **A node's beat means "nothing here needs a
   page", not only "it is up"**, so the SLA block's absence alert pages through iLert
