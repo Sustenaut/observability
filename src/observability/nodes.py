@@ -342,7 +342,10 @@ def beats(project_id: str, readings: list[Reading], at: datetime, *, recorded: b
     own only when the pass was recorded. A recording failure (a BigQuery outage) then
     pages once, as the probe's silence, not once per node as well."""
     def series(project: str, sender: str) -> dict:
-        return {"metric": {"type": HEARTBEAT, "labels": {"project": project, "sender": sender, "instance": sender}},
+        # The label is the project as call logs name it (schryer_eu), which is what
+        # shared-infra's absence policy for the SLA service schryer-eu filters on.
+        labels = {"project": project.replace("-", "_"), "sender": sender, "instance": sender}
+        return {"metric": {"type": HEARTBEAT, "labels": labels},
                 "resource": {"type": "global", "labels": {"project_id": project_id}},
                 "points": [{"interval": {"endTime": at.isoformat().replace("+00:00", "Z")},
                             "value": {"int64Value": "1"}}]}

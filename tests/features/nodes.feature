@@ -46,8 +46,8 @@ Feature: The node probe
     And Cloud Monitoring was sent heartbeats for
       | project       | sender       |
       | observability | node-probe   |
-      | schryer-eu    | photos       |
-      | schryer-eu    | viewer-un65u |
+      | schryer_eu    | photos       |
+      | schryer_eu    | viewer-un65u |
 
   Scenario: A raised alarm is a check row, and a failing HTTP check stops the node's beat
     Given "photos" Netdata answers with the hand-written "netdata-photos-immich-down" and the alarms "netdata-alarms-disk"
@@ -66,7 +66,7 @@ Feature: The node probe
     And Cloud Monitoring was sent heartbeats for
       | project       | sender       |
       | observability | node-probe   |
-      | schryer-eu    | viewer-un65u |
+      | schryer_eu    | viewer-un65u |
 
   Scenario: An online node whose Netdata doesn't answer is recorded unreadable, and doesn't beat
     Given "viewer-un65u" Netdata answers with the hand-written "netdata-viewer" and no alarm
@@ -80,7 +80,7 @@ Feature: The node probe
     And Cloud Monitoring was sent heartbeats for
       | project       | sender       |
       | observability | node-probe   |
-      | schryer-eu    | viewer-un65u |
+      | schryer_eu    | viewer-un65u |
 
   Scenario: Without the tailnet status nothing is recorded, and the run fails
     Given the tailnet status cannot be read
@@ -98,8 +98,8 @@ Feature: The node probe
     And stderr mentions "BigQuery refused 3 of 3 node_probes rows: invalid"
     And Cloud Monitoring was sent heartbeats for
       | project    | sender       |
-      | schryer-eu | photos       |
-      | schryer-eu | viewer-un65u |
+      | schryer_eu | photos       |
+      | schryer_eu | viewer-un65u |
 
   Scenario: When nothing is recorded and no node passed, nothing beats
     Given BigQuery refuses every node row as "invalid"
