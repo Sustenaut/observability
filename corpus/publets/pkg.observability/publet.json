@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.7.1 is released as v0.7.1 from commit c522458e1af115f13e90b10d241c81cc0b9a1a66.",
+      "content": "observability 0.8.0 is released as v0.8.0 from commit 83dcbd29fb160b2c605c742e6c43e8d61057d1a1.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.7.1",
+            "0.8.0",
             "",
             "",
-            "v0.7.1",
-            "c522458e1af115f13e90b10d241c81cc0b9a1a66"
+            "v0.8.0",
+            "83dcbd29fb160b2c605c742e6c43e8d61057d1a1"
           ]
         ]
       },
-      "scope": "the published release v0.7.1 of observability",
+      "scope": "the published release v0.8.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "c522458e1af115f13e90b10d241c81cc0b9a1a66"
+          "revision": "83dcbd29fb160b2c605c742e6c43e8d61057d1a1"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.7.1 was released on 2026-12-15 from commit c522458e1af115f13e90b10d241c81cc0b9a1a66 with these changes.",
+      "content": "observability 0.8.0 was released on 2026-12-16 from commit 83dcbd29fb160b2c605c742e6c43e8d61057d1a1 with these changes.",
       "data": {
         "columns": [
           {
@@ -58,51 +58,27 @@
         "rows": [
           [
             "internal",
-            "The sign-in client declares its role observability with a description and default set (pubdeploy 0.14.0, deploy block version 2); pub* pins moved to their latest releases"
-          ],
-          [
-            "added",
-            "The doc_link_checks fact (platform.doc_link_checks, a content repository's nightly link checks) and the rules link_dead (a doc's links failing three nights in a row) and links_unchecked (three nights unchecked: no home node, or the node down)"
-          ],
-          [
-            "internal",
             "Move to the latest pub* releases"
           ],
           [
-            "added",
-            "Signal integrity: the fact sender_instances (each instance that reported, with its sender and the deployment its name says it belongs to) and the warnings sender_unlisted (a sender writing the call log that OBSERVABILITY_SENDERS doesn't name) and sender_shared (one sender name reporting from two deployments at once, for more than overlap_minutes); rules may read {{listed_senders}}"
-          ],
-          [
-            "added",
-            "Node health: the node probe (python -m observability.nodes, a Deployment with a userspace tailnet sidecar tagged node-health) reads each watched node's tailnet status and Netdata every five minutes, appends node_probes and node_checks rows, and writes the heartbeat for itself and for each node that passed its paging checks; the facts node_probes and node_checks, and the rules node_silent, node_unreadable, node_probe_silent, node_alert, node_alert_warning, node_disk_high, node_stamp_stale and node_service_down; configured by NODE_PROBE"
-          ],
-          [
-            "fixed",
-            "The node probe's sidecar can keep its state: an init step hands its volume's folder to uid 1000, since k3s's local-path volumes ignore fsGroup and the sidecar could not chmod it, so it never signed in"
-          ],
-          [
-            "fixed",
-            "The node probe writes its heartbeat as sustenaut-heartbeat, the account every sender writes the metric as (NODE_PROBE_HEARTBEAT_CREDENTIAL_FILE), not as observability-node-probe, which may not write metrics: Cloud Monitoring answered 403"
-          ],
-          [
-            "internal",
-            "Move to the latest pub* releases"
+            "changed",
+            "Requires pubint 0.27.5 (was 0.27.4), so services that install observability can move to pubrules 0.61"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.7.1 of observability",
+      "scope": "the published release v0.8.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "c522458e1af115f13e90b10d241c81cc0b9a1a66"
+          "revision": "83dcbd29fb160b2c605c742e6c43e8d61057d1a1"
         }
       ]
     }
   },
-  "created": "2026-12-15T00:00:00Z",
+  "created": "2026-12-16T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",
