@@ -1,0 +1,80 @@
+id: fleet_run_unstarted
+version: 1
+severity: critical
+summary: A fleet run's time went by unstarted (skipped, lost, refused until its lateness ran out, or announced by the engine and never started).
+# Two ways, one signal per run and time (subject run@time):
+# - its newest start fact for that time says so: `skipped` or `lost` at once, and
+#   `not-started` or `cancelled` (which the engine tries again) once the time plus its
+#   late_after_minutes has passed;
+# - absence: the engine's newest look before the time announced it, the time plus its
+#   lateness has passed, a later look shows the run still declared, and no start fact
+#   of start_kind `time` names it. A start by a file's change or a person never stands
+#   in for a time. If the engine stops looking at all, fleet_run_silent says so.
+# Either way, a later start of the same run that got going (a person's Run now, a file's
+# change, or the next time) ends it: once someone has acted, the page stops. Facts carry no
+# start's key, so "any later start fact of the run in a started or good state" stands in for
+# "a later start that went well"; one that then turns lost writes a newer fact, not judged here.
+# Only a different start counts: a person's or a change's (no slot) or another time's. The
+# same time's own facts are the ones judged, and a lost or cancelled one was dispatched first.
+# The signal has the state and the why (such as "HTTP 422"), never who pressed Run now:
+# the fact does not read it. It looks back two days; an older time drops out.
+lookback_minutes: 2880
+query: |
+  WITH facts AS (
+    SELECT * FROM {{fact:fleet_runs}}
+  ),
+  looks AS (
+    SELECT * FROM facts WHERE kind = 'look' AND slot IS NOT NULL
+  ),
+  starts AS (
+    SELECT
+      *,
+      ROW_NUMBER() OVER (PARTITION BY run, slot ORDER BY observed_at DESC) AS newest
+    FROM facts
+    WHERE kind = 'start' AND start_kind IN ('time', 'skip') AND slot IS NOT NULL
+  ),
+  ended AS (
+    SELECT run, slot, workflow, state, why, github_run
+    FROM starts
+    WHERE newest = 1
+      AND (state IN ('skipped', 'lost')
+           OR (state IN ('not-started', 'cancelled')
+               AND TIMESTAMP_ADD(slot, INTERVAL late_after_minutes MINUTE) < {{now}}))
+  ),
+  announced AS (
+    SELECT DISTINCT a.run, a.slot, a.workflow, 'never started' AS state,
+      'the engine announced this time and started nothing for it' AS why, 0 AS github_run
+    FROM looks AS a
+    WHERE a.observed_at < a.slot
+      AND TIMESTAMP_ADD(a.slot, INTERVAL a.late_after_minutes MINUTE) < {{now}}
+      AND NOT EXISTS (
+        SELECT 1 FROM looks AS b
+        WHERE b.run = a.run AND b.observed_at > a.observed_at AND b.observed_at < a.slot AND b.slot != a.slot)
+      AND EXISTS (
+        SELECT 1 FROM looks AS c
+        WHERE c.run = a.run AND c.observed_at >= TIMESTAMP_ADD(a.slot, INTERVAL a.late_after_minutes MINUTE))
+      AND NOT EXISTS (
+        SELECT 1 FROM facts AS s
+        WHERE s.kind = 'start' AND s.start_kind = 'time' AND s.run = a.run AND s.slot = a.slot)
+  ),
+  found AS (
+    SELECT * FROM ended
+    UNION ALL
+    SELECT * FROM announced
+    WHERE NOT EXISTS (SELECT 1 FROM ended WHERE ended.run = announced.run AND ended.slot = announced.slot)
+  )
+  SELECT
+    CONCAT(found.run, '@', FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', found.slot)) AS subject,
+    found.run,
+    found.slot,
+    found.workflow,
+    found.state,
+    found.why,
+    found.github_run,
+    'https://convergence.sustenaut.eu/fleet-runs' AS page
+  FROM found
+  WHERE NOT EXISTS (
+    SELECT 1 FROM facts AS later
+    WHERE later.kind = 'start' AND later.run = found.run AND later.observed_at > found.slot
+      AND (later.slot IS NULL OR later.slot != found.slot)
+      AND later.state IN ('dispatching', 'dispatched', 'queued', 'requested', 'pending', 'waiting', 'in_progress', 'success'))

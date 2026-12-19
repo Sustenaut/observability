@@ -1,0 +1,15 @@
+[
+  {"name": "observed_at", "type": "TIMESTAMP"},
+  {"name": "kind", "type": "STRING"},
+  {"name": "run", "type": "STRING"},
+  {"name": "workflow", "type": "STRING"},
+  {"name": "state_repository", "type": "STRING"},
+  {"name": "state_commit", "type": "STRING"},
+  {"name": "slot", "type": "TIMESTAMP"},
+  {"name": "late_after_minutes", "type": "INTEGER"},
+  {"name": "start_kind", "type": "STRING"},
+  {"name": "state", "type": "STRING"},
+  {"name": "why", "type": "STRING"},
+  {"name": "github_run", "type": "INTEGER"},
+  {"name": "by", "type": "STRING"}
+]

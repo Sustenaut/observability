@@ -67,6 +67,8 @@ class Warehouse:
         # And the uptime probe's rows.
         self.uptime_probes([])
         self.incidents([])
+        # And the engine's fleet runs.
+        self.fleet_runs([])
         # And the node probe's.
         self.node_probes([])
         self.node_checks([])
@@ -125,6 +127,28 @@ class Warehouse:
                     "name": row["need"].split(":", 1)[1], "grade": "auto", "walked_from": "plane",
                     "walk_started_at": at, **{k: v for k, v in row.items() if k != "walk"}}
             self.db.execute(f"INSERT INTO convergence.need_states VALUES ({', '.join('?' * len(names))})",
+                            [full[n] for n in names])
+
+    def fleet_runs(self, rows: list[dict]) -> None:
+        """convergence.fleet_runs, holding these rows: `at` and `slot` as the fixtures' clock, a slot
+        of "+1 02:41" the next day's."""
+        self.need_states([])  # the convergence schema
+        if "convergence.fleet_runs" not in self.made:
+            columns = ", ".join(f'"{c["name"]}" {TYPES[c["type"]]}' for c in schema("fleet_runs"))
+            self.db.execute(f"CREATE TABLE convergence.fleet_runs ({columns})")
+            self.made.add("convergence.fleet_runs")
+        names = [c["name"] for c in schema("fleet_runs")]
+        for row in rows:
+            slot = row.get("slot", "")
+            full = {"observed_at": moment(row["at"]), "workflow": "Sustenaut/release-controlplane/.github/workflows/x.yml",
+                    "state_repository": "Sustenaut/release-state", "state_commit": "c" * 40,
+                    "slot": (moment(slot[3:]) + timedelta(days=1) if slot.startswith("+1 ") else moment(slot))
+                    if slot else None,
+                    "late_after_minutes": 60, "start_kind": "", "state": "", "why": "", "github_run": 0,
+                    "by": "ops@example.com" if row.get("start_kind") == "person" else "schedule",
+                    **{k: (int(v) if k in ("late_after_minutes", "github_run") else v)
+                       for k, v in row.items() if k not in ("at", "slot") and v != ""}}
+            self.db.execute(f"INSERT INTO convergence.fleet_runs VALUES ({', '.join('?' * len(names))})",
                             [full[n] for n in names])
 
     def pubrules_checks(self, rows: list[dict]) -> None:
