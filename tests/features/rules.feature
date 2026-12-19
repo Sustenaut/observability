@@ -378,6 +378,8 @@ Feature: Rules over the facts
       | plugin_errors        |
       | cold_start_share     |
       | need_drift           |
+      | fleet_run_silent     |
+      | fleet_run_unstarted  |
       | pubrules_drift         |
       | uptime_down          |
       | link_dead            |
@@ -417,6 +419,75 @@ Feature: Rules over the facts
       | Sustenaut/auth/auth/github.secret:KEY          | drift   | 10:00    |          | https://convergence.sustenaut.eu/services/Sustenaut/auth     |
       | Sustenaut/auth/auth/upstream:storage           | blocked | 10:00    | 09:30    | https://convergence.sustenaut.eu/services/Sustenaut/auth     |
       | Sustenaut/notifier/notifier/k8s.secret:slack   | missing | 10:00    | 09:00    | https://convergence.sustenaut.eu/services/Sustenaut/notifier |
+
+  Scenario: A state repository whose fleet runs the engine has not looked at for 120 minutes is silent
+    Given the convergence engine said of its fleet runs
+      | at    | kind  | run      | state_repository        | slot  | start_kind | state   |
+      | 06:00 | look  | nightly  | Sustenaut/release-state | +1 02:41 |         |         |
+      | 06:30 | look  | security | Sustenaut/release-state | 12:00 |            |         |
+      | 09:00 | start | nightly  | Sustenaut/release-state |       | person     | success |
+      | 08:00 | look  | nightly  | Example/release-state   | +1 02:41 |         |         |
+      | 10:00 | look  | nightly  | Example/release-state   | +1 02:41 |         |         |
+    When the rule "fleet_run_silent" runs at 10:30
+    Then the result is:
+      | subject                 | last_look | runs              | page                                        |
+      | Sustenaut/release-state | 06:30     | nightly, security | https://convergence.sustenaut.eu/fleet-runs |
+
+  Scenario: A time skipped, lost, or refused until its lateness ran out went unstarted; one started, or still within its lateness, did not
+    Given the convergence engine said of its fleet runs
+      | at    | kind  | run     | slot  | start_kind | state       | why                                       | github_run |
+      | 02:41 | start | nightly | 02:41 | time       | not-started | github.app-token mint-in-app: HTTP 422    |            |
+      | 02:42 | start | nightly | 02:41 | time       | not-started | github.app-token mint-in-app: HTTP 422    |            |
+      | 02:43 | start | nightly | 02:41 | time       | not-started | github.app-token mint-in-app: HTTP 422    |            |
+      | 06:01 | start | sweep   | 05:00 | skip       | skipped     | no start within 60 minutes of 05:00       |            |
+      | 03:11 | start | weekly  | 03:00 | time       | lost        | no run of it found on GitHub              |            |
+      | 04:00 | start | updates | 04:00 | time       | not-started | GitHub said 502                           |            |
+      | 04:01 | start | updates | 04:00 | time       | in_progress |                                           | 77         |
+      | 05:00 | start | updates | 04:00 | time       | success     |                                           | 77         |
+      | 10:00 | start | late    | 10:00 | time       | not-started | GitHub said 502                           |            |
+    When the rule "fleet_run_unstarted" runs at 10:30
+    Then the result is:
+      | subject                    | run     | slot  | state       | why                                    | github_run |
+      | nightly@2026-11-01T02:41:00Z | nightly | 02:41 | not-started | github.app-token mint-in-app: HTTP 422 | 0          |
+      | sweep@2026-11-01T05:00:00Z   | sweep   | 05:00 | skipped     | no start within 60 minutes of 05:00    | 0          |
+      | weekly@2026-11-01T03:00:00Z  | weekly  | 03:00 | lost        | no run of it found on GitHub           | 0          |
+
+  Scenario: A time the engine announced and never started went unstarted; a moved, removed or started one did not
+    Given the convergence engine said of its fleet runs
+      | at    | kind  | run      | slot     | start_kind | state      |
+      | 02:00 | look  | nightly  | 02:41    |            |            |
+      | 04:00 | look  | nightly  | +1 02:41 |            |            |
+      | 02:00 | look  | weekly   | 03:00    |            |            |
+      | 03:05 | start | weekly   |          | person     | dispatched |
+      | 03:06 | start | weekly   |          | change     | dispatched |
+      | 05:00 | look  | weekly   | +1 03:00 |            |            |
+      | 01:00 | look  | moved    | 02:41    |            |            |
+      | 02:00 | look  | moved    | 03:10    |            |            |
+      | 03:10 | start | moved    | 03:10    | time       | success    |
+      | 05:00 | look  | moved    | +1 03:10 |            |            |
+      | 01:00 | look  | removed  | 02:41    |            |            |
+      | 02:00 | look  | started  | 02:41    |            |            |
+      | 02:41 | start | started  | 02:41    | time       | success    |
+      | 05:00 | look  | started  | +1 02:41 |            |            |
+    When the rule "fleet_run_unstarted" runs at 10:30
+    Then the result is:
+      | subject                      | run     | slot  | state         | why                                                       |
+      | nightly@2026-11-01T02:41:00Z | nightly | 02:41 | never started | the engine announced this time and started nothing for it |
+      | weekly@2026-11-01T03:00:00Z  | weekly  | 03:00 | never started | the engine announced this time and started nothing for it |
+
+  Scenario: Who pressed Run now never reaches a signal: the fact does not read it
+    Given the convergence engine said of its fleet runs
+      | at    | kind  | run     | slot  | start_kind | state       |
+      | 02:41 | start | nightly | 02:41 | person     | not-started |
+    When the fact "fleet_runs" is read at 10:30
+    Then its rows have no column "by"
+    And no value of its rows is "ops@example.com"
+
+  Scenario: No look, no silence
+    Given the convergence engine said of its fleet runs
+      | at | kind | run |
+    When the rule "fleet_run_silent" runs at 10:30
+    Then the result is empty
 
   Scenario: A check failing in the latest night opens a signal, and the next night's pass ends it
     Given the nightly checks found

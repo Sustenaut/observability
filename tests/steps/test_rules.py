@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 import yaml
-from pytest_bdd import given, parsers, scenarios, when
+from pytest_bdd import given, parsers, scenarios, then, when
 
-from observability import cli, rules, senders, thresholds
+from observability import cli, facts, rules, senders, thresholds
 from observability.config import Dataset
 
 from .local_bigquery import DAY, Warehouse
@@ -79,6 +79,12 @@ def incidents_sent(warehouse: Warehouse, datatable: list[list[str]]) -> None:
 def walks_found(warehouse: Warehouse, datatable: list[list[str]]) -> None:
     columns, *rows = datatable
     warehouse.need_states([dict(zip(columns, row)) for row in rows])
+
+
+@given("the convergence engine said of its fleet runs")
+def fleet_runs_said(warehouse: Warehouse, datatable: list[list[str]]) -> None:
+    columns, *rows = datatable
+    warehouse.fleet_runs([dict(zip(columns, row)) for row in rows])
 
 
 @given(parsers.parse('the senders are "{text}"'))
@@ -164,3 +170,18 @@ def rendered(ctx, name: str, text: str) -> None:
 @when("the rules are listed")
 def list_rules(ctx) -> None:
     ctx.attempt(lambda: sys.exit(cli.main(["rules"])))
+
+
+@when(parsers.parse('the fact "{name}" is read at {clock}'))
+def fact_read(ctx, warehouse: Warehouse, name: str, clock: str) -> None:
+    ctx.rows = warehouse.run(facts.load()[name].union([], moment(clock) - timedelta(days=2)))
+
+
+@then(parsers.parse('its rows have no column "{name}"'))
+def no_column(ctx, name: str) -> None:
+    assert ctx.rows and all(name not in row for row in ctx.rows), ctx.rows
+
+
+@then(parsers.parse('no value of its rows is "{text}"'))
+def no_value(ctx, text: str) -> None:
+    assert all(text not in map(str, row.values()) for row in ctx.rows), ctx.rows

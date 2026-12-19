@@ -25,6 +25,7 @@ to the query it came from.
 | `sender_instances` | `status` | instance (pod or Cloud Run revision) that reported, with its sender and deployment |
 | `call_rollups` | `calls` | scope, app, plugin, operation and two-minute bucket |
 | `need_states` | `convergence.need_states` | deploy service need and walk |
+| `fleet_runs` | `convergence.fleet_runs` | convergence engine's look at a fleet run, or change of a start's state |
 | `pubrules_checks` | `platform.pubrules_checks` | repository, check and night |
 | `doc_link_checks` | `platform.doc_link_checks` | repository, doc, checker and night |
 | `uptime_probes` | `observability.uptime_probes` | target and run of the uptime probe |
@@ -58,6 +59,12 @@ to the query it came from.
   (the integrations ingest pod loads it from storage's `need-states` buffer),
   not a project's call log: a fact whose `reads` is `dataset.table` reads that
   table once, whatever the call log datasets.
+- **`fleet_runs`** is what the convergence engine said of the fleet-wide runs a state
+  repository's `fleet-runs.json` asks it to start (the nightly, security, ...), from the one
+  table `convergence.fleet_runs` (loaded from storage's `fleet-runs` buffer): a `look` per
+  run every 30 minutes, announcing its next time (`slot`) and the commit it read, and a
+  `start` each time a start's state changes, its newest fact its state. The table's `by`
+  column (a person's email on a Run now) is not read, so no signal or post can carry it.
 - **`pubrules_checks`** is how each repository on the release board stood against
   pubrules, night by night: release-controlplane's nightly records its `pin` (the pubrules
   it pins against the latest release) and `sync` (main's `pubrules sync --check`), passes
@@ -247,6 +254,8 @@ query: |
 | `slow_pages` | warning | | a warm sender answering slower than 5 seconds in the last 6 minutes |
 | `cold_start_share` | info | | the share of a sender's answering windows in the last day that began cold |
 | `need_drift` | warning | | a deploy service's need the latest walk found drifted, or missing or blocked after a ready walk in the last 30 days; it ends when a walk finds it ready (an `unknown` need, one the walk couldn't check, is not drift) |
+| `fleet_run_silent` | critical | `silent_minutes: 120` | a state repository whose fleet runs the convergence engine has not looked at for more than `silent_minutes` (it looks every 30): its loop, its file or storage stopped, and its times may pass unstarted. One signal per state repository, not per run, so taking a run out of the file is no silence; evidence has the `last_look` and the `runs`. It looks back a week |
+| `fleet_run_unstarted` | critical | | a fleet run's time gone by unstarted, subject `run@time`: its newest start fact `skipped` or `lost`, or `not-started` or `cancelled` past the time and its `late_after_minutes`; or a time the engine's newest look before it announced, past its lateness, with no start of kind `time` for it (a start by a file change or a person doesn't count) while later looks show the run still declared. Evidence has the `state` and `why` (such as `HTTP 422`), never who pressed Run now. It looks back two days |
 | `pubrules_drift` | warning | | a repository on the release board whose latest nightly check (`platform.pubrules_checks`) failed: it pins an older pubrules than the latest release, or main fails `pubrules sync --check`; the post gives the fix, and the next night's pass ends it. The nightly records passes too, so the table is the night-by-night record for audits |
 | `link_dead` | warning | | a doc whose links the nightly link check (`doc_link_checks`, a content repository's `job-doc-links` through its attached home node) found failing on its three newest nights; the post gives the failing links and the run, and the next night that passes ends it |
 | `links_unchecked` | warning | | a doc whose links the nightly link check could not try on its three newest nights (`unchecked`: no home node attached, or the node offline or not the exit in use; the notes say which); the next night that checks ends it |

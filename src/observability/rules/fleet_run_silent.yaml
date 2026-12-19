@@ -1,0 +1,23 @@
+id: fleet_run_silent
+version: 1
+severity: critical
+summary: The convergence engine has said nothing of a state repository's fleet runs for longer than silent_minutes (120 by default), so their times may pass unstarted.
+# The engine writes a look of each declared run every 30 minutes, so 120 minutes
+# tolerates a put or three storage dropped. One subject per state repository, not per
+# run: a run taken out of fleet-runs.json stops being looked at, and that is no
+# silence; a whole repository's runs going quiet is the engine's loop or its file.
+# It looks back a week, so an engine quiet for days stays one signal.
+params:
+  silent_minutes: 120
+lookback_minutes: 10080
+query: |
+  SELECT
+    state_repository AS subject,
+    state_repository,
+    MAX(observed_at) AS last_look,
+    STRING_AGG(DISTINCT run, ', ' ORDER BY run) AS runs,
+    'https://convergence.sustenaut.eu/fleet-runs' AS page
+  FROM {{fact:fleet_runs}}
+  WHERE kind = 'look'
+  GROUP BY state_repository
+  HAVING MAX(observed_at) < TIMESTAMP_SUB({{now}}, INTERVAL CAST({{param:silent_minutes}} * 60 AS INT64) SECOND)
