@@ -237,8 +237,8 @@ opentelemetry-api==1.45.2 \
     --hash=sha256:2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34 \
     --hash=sha256:d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4
     # via fastapi
-pubint @ https://github.com/Sustenaut/integrations/releases/download/v0.27.7/pubint-0.27.7-py3-none-any.whl \
-    --hash=sha256:2ec5cfa54e4b387710f3ff0dc7041f5fad7f90ea6a8ac17bc48480108229f0d8
+pubint @ https://github.com/Sustenaut/integrations/releases/download/v0.27.8/pubint-0.27.8-py3-none-any.whl \
+    --hash=sha256:e017a0c3d358e9dc702fd3d392be74dbe0bd1068f54ebc1bdb4490f7d06e6f1d
     # via -r evaluator-requirements.in
 pycparser==3.12 \
     --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e \
