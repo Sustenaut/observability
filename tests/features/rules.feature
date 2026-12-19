@@ -458,8 +458,8 @@ Feature: Rules over the facts
       | 02:00 | look  | nightly  | 02:41    |            |            |
       | 04:00 | look  | nightly  | +1 02:41 |            |            |
       | 02:00 | look  | weekly   | 03:00    |            |            |
-      | 03:05 | start | weekly   |          | person     | dispatched |
-      | 03:06 | start | weekly   |          | change     | dispatched |
+      | 02:30 | start | weekly   |          | person     | success    |
+      | 02:35 | start | weekly   |          | change     | success    |
       | 05:00 | look  | weekly   | +1 03:00 |            |            |
       | 01:00 | look  | moved    | 02:41    |            |            |
       | 02:00 | look  | moved    | 03:10    |            |            |
@@ -474,6 +474,22 @@ Feature: Rules over the facts
       | subject                      | run     | slot  | state         | why                                                       |
       | nightly@2026-11-01T02:41:00Z | nightly | 02:41 | never started | the engine announced this time and started nothing for it |
       | weekly@2026-11-01T03:00:00Z  | weekly  | 03:00 | never started | the engine announced this time and started nothing for it |
+
+  Scenario: A missed time a person or a change then started is no longer unstarted
+    Given the convergence engine said of its fleet runs
+      | at    | kind  | run      | slot  | start_kind | state       | why                                    |
+      | 02:41 | start | nightly  | 02:41 | time       | not-started | github.app-token mint-in-app: HTTP 422 |
+      | 02:42 | start | nightly  | 02:41 | time       | not-started | github.app-token mint-in-app: HTTP 422 |
+      | 02:43 | start | nightly  | 02:41 | time       | not-started | github.app-token mint-in-app: HTTP 422 |
+      | 04:49 | start | nightly  |       | person     | success     |                                        |
+      | 03:11 | start | security | 03:00 | time       | lost        | no run of it found on GitHub           |
+      | 04:00 | start | security |       | change     | in_progress |                                        |
+      | 03:11 | start | updates  | 03:00 | time       | lost        | no run of it found on GitHub           |
+      | 04:00 | start | updates  |       | person     | not-started | GitHub said 502                        |
+    When the rule "fleet_run_unstarted" runs at 10:30
+    Then the result is:
+      | subject                     | run     | state |
+      | updates@2026-11-01T03:00:00Z | updates | lost  |
 
   Scenario: Who pressed Run now never reaches a signal: the fact does not read it
     Given the convergence engine said of its fleet runs

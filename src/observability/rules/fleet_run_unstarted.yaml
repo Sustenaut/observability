@@ -10,6 +10,10 @@ summary: A fleet run's time went by unstarted (skipped, lost, refused until its 
 #   lateness has passed, a later look shows the run still declared, and no start fact
 #   of start_kind `time` names it. A start by a file's change or a person never stands
 #   in for a time. If the engine stops looking at all, fleet_run_silent says so.
+# Either way, a later start of the same run that got going (a person's Run now, a file's
+# change, or the next time) ends it: once someone has acted, the page stops. Facts carry no
+# start's key, so "any later start fact of the run in a started or good state" stands in for
+# "a later start that went well"; one that then turns lost writes a newer fact, not judged here.
 # The signal has the state and the why (such as "HTTP 422"), never who pressed Run now:
 # the fact does not read it. It looks back two days; an older time drops out.
 lookback_minutes: 2880
@@ -58,12 +62,16 @@ query: |
     WHERE NOT EXISTS (SELECT 1 FROM ended WHERE ended.run = announced.run AND ended.slot = announced.slot)
   )
   SELECT
-    CONCAT(run, '@', FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', slot)) AS subject,
-    run,
-    slot,
-    workflow,
-    state,
-    why,
-    github_run,
+    CONCAT(found.run, '@', FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', found.slot)) AS subject,
+    found.run,
+    found.slot,
+    found.workflow,
+    found.state,
+    found.why,
+    found.github_run,
     'https://convergence.sustenaut.eu/fleet-runs' AS page
   FROM found
+  WHERE NOT EXISTS (
+    SELECT 1 FROM facts AS later
+    WHERE later.kind = 'start' AND later.run = found.run AND later.observed_at > found.slot
+      AND later.state IN ('dispatched', 'queued', 'requested', 'pending', 'waiting', 'in_progress', 'success'))
