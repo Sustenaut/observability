@@ -440,7 +440,7 @@ Feature: Rules over the facts
       | 02:42 | start | nightly | 02:41 | time       | not-started | github.app-token mint-in-app: HTTP 422    |            |
       | 02:43 | start | nightly | 02:41 | time       | not-started | github.app-token mint-in-app: HTTP 422    |            |
       | 06:01 | start | sweep   | 05:00 | skip       | skipped     | no start within 60 minutes of 05:00       |            |
-      | 03:00 | start | weekly  | 03:00 | time       | dispatched  |                                           |            |
+      | 03:01 | start | weekly  | 03:00 | time       | dispatched  |                                           |            |
       | 03:11 | start | weekly  | 03:00 | time       | lost        | no run of it found on GitHub              |            |
       | 04:00 | start | updates | 04:00 | time       | not-started | GitHub said 502                           |            |
       | 04:01 | start | updates | 04:00 | time       | in_progress |                                           | 77         |
@@ -483,10 +483,10 @@ Feature: Rules over the facts
       | 02:42 | start | nightly  | 02:41 | time       | not-started | github.app-token mint-in-app: HTTP 422 |
       | 02:43 | start | nightly  | 02:41 | time       | not-started | github.app-token mint-in-app: HTTP 422 |
       | 04:49 | start | nightly  |       | person     | success     |                                        |
-      | 03:00 | start | security | 03:00 | time       | dispatched  |                                        |
+      | 03:01 | start | security | 03:00 | time       | dispatched  |                                        |
       | 03:11 | start | security | 03:00 | time       | lost        | no run of it found on GitHub           |
       | 04:00 | start | security |       | change     | in_progress |                                        |
-      | 03:00 | start | updates  | 03:00 | time       | dispatched  |                                        |
+      | 03:01 | start | updates  | 03:00 | time       | dispatched  |                                        |
       | 03:11 | start | updates  | 03:00 | time       | lost        | no run of it found on GitHub           |
       | 04:00 | start | updates  |       | person     | not-started | GitHub said 502                        |
     When the rule "fleet_run_unstarted" runs at 10:30
