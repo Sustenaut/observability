@@ -3,8 +3,8 @@
   "corpus": {
     "domain": "pub:sha2-256:thj5bieiubik5xfwxfmfubrgr2mqxd5yibg2z4s7bwhgr2oz7rkq",
     "generation": {
-      "cid": "pub:sha2-256:d65vihy7pgbbaa546iiiou57c6f4bixvpuy7j47fiojrec34kz3q",
-      "index": 8
+      "cid": "pub:sha2-256:nkmchsyvtg3hznatvrxtey27etv7wi6leqmujauqwgc7b4hmntjq",
+      "index": 9
     },
     "imports": {},
     "key": "pub:sha2-256:yuc4tfilajwhv7r3tadl227so6uccj7twxkhjzg6svgvgp3gap7q",
@@ -18,8 +18,8 @@
     ]
   },
   "publets": [
-    {"slug": "pkg.observability", "kind": "doc", "tag": "PKG-OBSERV-11-2026", "source": "publets/pkg.observability", "cid": "pub:sha2-256:p6m6pjoihbuzz4kd5a2fmo4ffeqlbxwircjdqjnh223lo76nqrya", "genesis": "pub:sha2-256:wgfbepvxaphjxbufm6c35gza6jvzmd3j4gk22kdnq36ih3plmk6q", "deps": ["pkg.observability#identity", "pkg.observability#release"]},
-    {"slug": "pkg.observability#identity", "kind": "claim", "source": "publets/pkg.observability", "cid": "pub:sha2-256:4yxa2yhgosa2o3665d5ranqcfj5c6dnalcn4bpfvxugtuxxnpzcq", "genesis": "pub:sha2-256:emvca2dwctxr3zmakjdreytu2uosht65xcdyws6c72mmcl5auesa", "deps": []},
-    {"slug": "pkg.observability#release", "kind": "claim", "source": "publets/pkg.observability", "cid": "pub:sha2-256:wz43jiimlqwseeluflaysnwxpx6lbvdnur3b3my72uxe6egqrfla", "genesis": "pub:sha2-256:3zez3ehezsfgtqin3rkzfxmgfnhnzxsqykebd6whluqnk6is43wq", "deps": ["pkg.observability#identity"]}
+    {"slug": "pkg.observability", "kind": "doc", "tag": "PKG-OBSERV-11-2026", "source": "publets/pkg.observability", "cid": "pub:sha2-384:tvsz6j4jtca52qqaraahxuyahe2ieglu3hcv54od6jugdh34datrg62ur3mo5sbacjtw7upfipija", "genesis": "pub:sha2-256:wgfbepvxaphjxbufm6c35gza6jvzmd3j4gk22kdnq36ih3plmk6q", "deps": ["pkg.observability#identity", "pkg.observability#release"]},
+    {"slug": "pkg.observability#identity", "kind": "claim", "source": "publets/pkg.observability", "cid": "pub:sha2-384:5fa3qnszn4yvr34ij6pvehagwvsepowmm45r2d63w4hy3vzssx4aunujnpajnz3zmoz5uesladq2i", "genesis": "pub:sha2-256:emvca2dwctxr3zmakjdreytu2uosht65xcdyws6c72mmcl5auesa", "deps": []},
+    {"slug": "pkg.observability#release", "kind": "claim", "source": "publets/pkg.observability", "cid": "pub:sha2-384:lpe7st5wyaeu4xa6dr76j6xqbqnid3fgzb3i35icn43jxvpw2xxy3dxsku4gm7sij44zget6znqz2", "genesis": "pub:sha2-256:3zez3ehezsfgtqin3rkzfxmgfnhnzxsqykebd6whluqnk6is43wq", "deps": ["pkg.observability#identity"]}
   ]
 }
