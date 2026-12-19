@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.8.0 is released as v0.8.0 from commit 83dcbd29fb160b2c605c742e6c43e8d61057d1a1.",
+      "content": "observability 0.9.0 is released as v0.9.0 from commit 6aa402c833abb7ed8491976773016758780cc530.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.8.0",
+            "0.9.0",
             "",
             "",
-            "v0.8.0",
-            "83dcbd29fb160b2c605c742e6c43e8d61057d1a1"
+            "v0.9.0",
+            "6aa402c833abb7ed8491976773016758780cc530"
           ]
         ]
       },
-      "scope": "the published release v0.8.0 of observability",
+      "scope": "the published release v0.9.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "83dcbd29fb160b2c605c742e6c43e8d61057d1a1"
+          "revision": "6aa402c833abb7ed8491976773016758780cc530"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.8.0 was released on 2026-12-16 from commit 83dcbd29fb160b2c605c742e6c43e8d61057d1a1 with these changes.",
+      "content": "observability 0.9.0 was released on 2026-12-19 from commit 6aa402c833abb7ed8491976773016758780cc530 with these changes.",
       "data": {
         "columns": [
           {
@@ -57,28 +57,40 @@
         ],
         "rows": [
           [
-            "internal",
+            "changed",
             "Move to the latest pub* releases"
           ],
           [
             "changed",
-            "Requires pubint 0.27.5 (was 0.27.4), so services that install observability can move to pubrules 0.61"
+            "Move to the latest pub* releases"
+          ],
+          [
+            "changed",
+            "Move to the latest pub* releases"
+          ],
+          [
+            "changed",
+            "Move to the latest pub* releases"
+          ],
+          [
+            "added",
+            "The fleet_runs fact (convergence.fleet_runs, the convergence engine's looks at and starts of the fleet-wide runs in fleet-runs.json) and the critical rules fleet_run_silent (a state repository's runs not looked at for 120 minutes) and fleet_run_unstarted (a run's time skipped, lost, refused past its lateness, or announced and never started); who pressed Run now is never read"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.8.0 of observability",
+      "scope": "the published release v0.9.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "83dcbd29fb160b2c605c742e6c43e8d61057d1a1"
+          "revision": "6aa402c833abb7ed8491976773016758780cc530"
         }
       ]
     }
   },
-  "created": "2026-12-16T00:00:00Z",
+  "created": "2026-12-19T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",

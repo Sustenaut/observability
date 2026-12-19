@@ -1,4 +1,0 @@
-{
-  "category": "added",
-  "change": "The fleet_runs fact (convergence.fleet_runs, the convergence engine's looks at and starts of the fleet-wide runs in fleet-runs.json) and the critical rules fleet_run_silent (a state repository's runs not looked at for 120 minutes) and fleet_run_unstarted (a run's time skipped, lost, refused past its lateness, or announced and never started); who pressed Run now is never read"
-}
