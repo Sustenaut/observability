@@ -1,4 +1,4 @@
-# Managed by pubrules 0.65.1: `pubrules sync` rewrites this file, and
+# Managed by pubrules 0.69.0: `pubrules sync` rewrites this file, and
 # `pubrules sync --check` fails when it differs. Include it from the Makefile,
 # and set the variables below there, before the include; targets of your own
 # go there too. It is the same in every Python package, so a rule set here
@@ -17,7 +17,7 @@ FUNCTIONAL_ENV ?=
 # What venv installs editable, with no dependencies: the checkout, or nothing.
 EDITABLE ?= .
 
-.PHONY: help venv functional lint fmt lock sync-check wheel clean
+.PHONY: help venv functional lint fmt lock items sync-check wheel clean
 
 help: ## Available targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -26,6 +26,8 @@ venv: ## Hash-locked environment, with this checkout installed editable
 	python3 -m venv .venv
 	tests/install-lock .venv/bin/pip
 	$(if $(EDITABLE),.venv/bin/pip install --quiet --no-deps -e $(EDITABLE))
+	@# The files builds make (pubrules.json derived), which an editable install reads here.
+	if .venv/bin/pubrules derived --help >/dev/null 2>&1; then .venv/bin/pubrules derived --write --built; fi
 
 functional: ## The Gherkin suite on every core, with its coverage in coverage/coverage.xml
 	rm -rf coverage && mkdir coverage
@@ -46,6 +48,12 @@ fmt: ## Format the code, and apply Ruff's safe fixes
 
 lock: ## Pin tests/requirements.txt, with hashes, in tests/requirements.lock
 	./pubrules lock
+
+# Where pyproject.toml has a [tool.pubdep] table: the items record, which the
+# functional job checks with `pubdep items --check`. `pubrules lock` writes it
+# again too, since an item's id hashes the versions of what it imports.
+items: ## Write the items record again (pubdep), after a code change
+	.venv/bin/pubdep items --write
 
 sync-check: ## Fail if pubrules' managed files differ from the pinned version's
 	./pubrules sync --check
