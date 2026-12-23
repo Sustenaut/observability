@@ -12,5 +12,11 @@
   "package": "pkg.observability",
   "tag": "PKG-OBSERV-11-2026",
   "install": "pip install https://github.com/Sustenaut/observability/releases/download/{tag}/observability-{version}-py3-none-any.whl",
-  "key": "pub:sha2-256:yuc4tfilajwhv7r3tadl227so6uccj7twxkhjzg6svgvgp3gap7q"
+  "key": "pub:sha2-256:yuc4tfilajwhv7r3tadl227so6uccj7twxkhjzg6svgvgp3gap7q",
+  "keys": {
+    "schryer": [
+      "pub:sha2-256:yuc4tfilajwhv7r3tadl227so6uccj7twxkhjzg6svgvgp3gap7q",
+      "pub:sha2-384:i5o23ejvmgyv7z3t5ohp2c5vbcsztkdimk7s6trctb7h5hw64eraxb2zbupuso2gincatgbzwftwe"
+    ]
+  }
 }
