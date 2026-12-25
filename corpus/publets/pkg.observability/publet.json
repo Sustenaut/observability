@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.9.0 is released as v0.9.0 from commit 6aa402c833abb7ed8491976773016758780cc530.",
+      "content": "observability 0.10.0 is released as v0.10.0 from commit 2c588722a930802d1c6d4fca0cce3fe274652781.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.9.0",
+            "0.10.0",
             "",
             "",
-            "v0.9.0",
-            "6aa402c833abb7ed8491976773016758780cc530"
+            "v0.10.0",
+            "2c588722a930802d1c6d4fca0cce3fe274652781"
           ]
         ]
       },
-      "scope": "the published release v0.9.0 of observability",
+      "scope": "the published release v0.10.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "6aa402c833abb7ed8491976773016758780cc530"
+          "revision": "2c588722a930802d1c6d4fca0cce3fe274652781"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.9.0 was released on 2026-12-19 from commit 6aa402c833abb7ed8491976773016758780cc530 with these changes.",
+      "content": "observability 0.10.0 was released on 2026-12-25 from commit 2c588722a930802d1c6d4fca0cce3fe274652781 with these changes.",
       "data": {
         "columns": [
           {
@@ -59,38 +59,92 @@
           [
             "changed",
             "Move to the latest pub* releases"
-          ],
-          [
-            "changed",
-            "Move to the latest pub* releases"
-          ],
-          [
-            "changed",
-            "Move to the latest pub* releases"
-          ],
-          [
-            "changed",
-            "Move to the latest pub* releases"
-          ],
-          [
-            "added",
-            "The fleet_runs fact (convergence.fleet_runs, the convergence engine's looks at and starts of the fleet-wide runs in fleet-runs.json) and the critical rules fleet_run_silent (a state repository's runs not looked at for 120 minutes) and fleet_run_unstarted (a run's time skipped, lost, refused past its lateness, or announced and never started); who pressed Run now is never read"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.9.0 of observability",
+      "scope": "the published release v0.10.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "6aa402c833abb7ed8491976773016758780cc530"
+          "revision": "2c588722a930802d1c6d4fca0cce3fe274652781"
+        }
+      ]
+    },
+    "security": {
+      "class": "archival",
+      "content": "observability 0.10.0 passed these security checks before release on 2026-12-25.",
+      "data": {
+        "columns": [
+          {
+            "name": "kind"
+          },
+          {
+            "name": "name"
+          },
+          {
+            "name": "command"
+          },
+          {
+            "name": "tool"
+          },
+          {
+            "name": "result"
+          }
+        ],
+        "rows": [
+          [
+            "approval",
+            "approved_by",
+            "",
+            "",
+            "schryer"
+          ],
+          [
+            "approval",
+            "approval",
+            "",
+            "",
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/51696494205"
+          ],
+          [
+            "approval",
+            "approved_plan",
+            "",
+            "",
+            "efc71ab8b30bc38e861cf3a8e08957b68e1fc27cfdd283f6524d33216ee95e5d"
+          ],
+          [
+            "approval",
+            "approved_sha",
+            "",
+            "",
+            "2c588722a930802d1c6d4fca0cce3fe274652781"
+          ],
+          [
+            "approval",
+            "cut_sha",
+            "",
+            "",
+            "2c588722a930802d1c6d4fca0cce3fe274652781"
+          ]
+        ]
+      },
+      "depends": [
+        "#identity"
+      ],
+      "scope": "the published release v0.10.0 of observability",
+      "sources": [
+        {
+          "ref": "observability",
+          "revision": "2c588722a930802d1c6d4fca0cce3fe274652781"
         }
       ]
     }
   },
-  "created": "2026-12-19T00:00:00Z",
+  "created": "2026-12-25T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",
@@ -105,6 +159,14 @@
       "items": [
         {
           "ref": "#release"
+        }
+      ]
+    },
+    {
+      "heading": "Security",
+      "items": [
+        {
+          "ref": "#security"
         }
       ]
     }
