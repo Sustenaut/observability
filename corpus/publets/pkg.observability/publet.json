@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.11.0 is released as v0.11.0 from commit de3775534da408803e10825c2a0b8dc799c3dbdb.",
+      "content": "observability 0.12.0 is released as v0.12.0 from commit 976c253ccfde101cafb90ff94baa819376ff7201.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.11.0",
+            "0.12.0",
             "",
             "",
-            "v0.11.0",
-            "de3775534da408803e10825c2a0b8dc799c3dbdb"
+            "v0.12.0",
+            "976c253ccfde101cafb90ff94baa819376ff7201"
           ]
         ]
       },
-      "scope": "the published release v0.11.0 of observability",
+      "scope": "the published release v0.12.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "de3775534da408803e10825c2a0b8dc799c3dbdb"
+          "revision": "976c253ccfde101cafb90ff94baa819376ff7201"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.11.0 was released on 2026-12-25 from commit de3775534da408803e10825c2a0b8dc799c3dbdb with these changes.",
+      "content": "observability 0.12.0 was released on 2026-12-26 from commit 976c253ccfde101cafb90ff94baa819376ff7201 with these changes.",
       "data": {
         "columns": [
           {
@@ -65,17 +65,17 @@
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.11.0 of observability",
+      "scope": "the published release v0.12.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "de3775534da408803e10825c2a0b8dc799c3dbdb"
+          "revision": "976c253ccfde101cafb90ff94baa819376ff7201"
         }
       ]
     },
     "security": {
       "class": "archival",
-      "content": "observability 0.11.0 passed these security checks before release on 2026-12-25.",
+      "content": "observability 0.12.0 passed these security checks before release on 2026-12-26.",
       "data": {
         "columns": [
           {
@@ -107,44 +107,44 @@
             "approval",
             "",
             "",
-            "https://github.com/Sustenaut/release-controlplane/actions/runs/51795444598"
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/52003121457"
           ],
           [
             "approval",
             "approved_plan",
             "",
             "",
-            "98ac5f7662c152539fd31f117331355c94fafda3e2609d5b140476251b5ebd1a"
+            "56b014be05b29b12a31e6e42cb285418ad7172ba4f4f1c04c81c961dfb55b427"
           ],
           [
             "approval",
             "approved_sha",
             "",
             "",
-            "de3775534da408803e10825c2a0b8dc799c3dbdb"
+            "976c253ccfde101cafb90ff94baa819376ff7201"
           ],
           [
             "approval",
             "cut_sha",
             "",
             "",
-            "de3775534da408803e10825c2a0b8dc799c3dbdb"
+            "976c253ccfde101cafb90ff94baa819376ff7201"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.11.0 of observability",
+      "scope": "the published release v0.12.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "de3775534da408803e10825c2a0b8dc799c3dbdb"
+          "revision": "976c253ccfde101cafb90ff94baa819376ff7201"
         }
       ]
     }
   },
-  "created": "2026-12-25T00:00:00Z",
+  "created": "2026-12-26T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",
