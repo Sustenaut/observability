@@ -11,3 +11,6 @@ __pycache__/
 /.publet/
 # ./with-secrets reads its Bitwarden token from here
 .env
+
+# Python's coverage, run by hand.
+.coverage
