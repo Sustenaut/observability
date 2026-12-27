@@ -1,6 +1,7 @@
 """Runs a fact's BigQuery SQL on fixture rows, locally: sqlglot turns it into
 DuckDB's dialect, and DuckDB runs it on tables built from tests/schemas. CI
-then needs no BigQuery and no secret."""
+then needs no BigQuery and no secret. A name BigQuery reserves and DuckDB does
+not, such as `at`, is refused first, as BigQuery would (`reserved`)."""
 
 from __future__ import annotations
 
@@ -10,11 +11,27 @@ from pathlib import Path
 
 import duckdb
 import sqlglot
+from sqlglot import exp
+from sqlglot.dialects.bigquery import BigQuery
 
 HERE = Path(__file__).resolve().parent.parent
 DAY = "2026-11-01"
 TYPES = {"STRING": "VARCHAR", "INTEGER": "BIGINT", "BOOLEAN": "BOOLEAN", "TIMESTAMP": "TIMESTAMP", "FLOAT": "DOUBLE",
          "JSON": "VARCHAR"}
+
+
+def reserved(bigquery_sql: str) -> list[str]:
+    """The words BigQuery reserves that the SQL uses as bare names: it takes one
+    only in backquotes, or after a dot."""
+    names = (i for tree in sqlglot.parse(bigquery_sql, read="bigquery") if tree for i in tree.find_all(exp.Identifier))
+    return sorted({i.name for i in names if not i.quoted and i.name.lower() in BigQuery.Generator.RESERVED_KEYWORDS
+                   and not after_dot(i)})
+
+
+def after_dot(name: exp.Identifier) -> bool:
+    parent = name.parent
+    return (isinstance(parent, exp.Column) and name.arg_key == "this" and bool(parent.table)) or (
+        isinstance(parent, exp.Dot) and name.arg_key == "expression")
 
 
 def column(c: dict) -> str:
@@ -251,6 +268,9 @@ class Warehouse:
 
     def typed(self, bigquery_sql: str) -> tuple[list[tuple[str, str]], list[tuple]]:
         """Each column's name and DuckDB type, and the rows."""
+        words = reserved(bigquery_sql)
+        if words:
+            raise ValueError(f"BigQuery reserves {', '.join(words)}: rename it, or write it in backquotes")
         local = sqlglot.transpile(bigquery_sql, read="bigquery", write="duckdb")[0]
         cursor = self.db.execute(local)
         return [(d[0], str(d[1])) for d in cursor.description], cursor.fetchall()

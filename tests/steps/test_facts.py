@@ -35,6 +35,11 @@ def runs(ctx, warehouse: Warehouse, datasets: list[Dataset], fact: str) -> None:
     ctx.attempt(lambda: table(warehouse.run(facts.load()[fact].union(datasets))))
 
 
+@when(parsers.parse('the SQL "{sql}" runs'))
+def sql_runs(ctx, warehouse: Warehouse, sql: str) -> None:
+    ctx.attempt(lambda: table(warehouse.run(sql)))
+
+
 @when(parsers.parse('a fact file "{name}" reads "{text}"'))
 def fact_file(ctx, name: str, text: str) -> None:
     ctx.attempt(lambda: facts.parse(name, text.replace("\\n", "\n")))
