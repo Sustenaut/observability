@@ -9,13 +9,13 @@ summary: A Netdata alarm raised CRITICAL on a watched node in the node probe's l
 lookback_minutes: 30
 query: |
   WITH latest AS (
-    SELECT tag, node, MAX(probed_at) AS at FROM {{fact:node_checks}} GROUP BY tag, node
+    SELECT tag, node, MAX(probed_at) AS last_at FROM {{fact:node_checks}} GROUP BY tag, node
   )
   SELECT
     CONCAT(c.tag, '/', c.node, '/', c.name) AS subject,
     ANY_VALUE(c.project) AS project,
     MAX(c.value) AS value
   FROM {{fact:node_checks}} AS c
-  JOIN latest ON latest.tag = c.tag AND latest.node = c.node AND latest.at = c.probed_at
+  JOIN latest ON latest.tag = c.tag AND latest.node = c.node AND latest.last_at = c.probed_at
   WHERE c.kind = 'alarm' AND c.status = 'CRITICAL'
   GROUP BY c.tag, c.node, c.name

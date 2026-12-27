@@ -71,3 +71,19 @@ Feature: Facts from the call log
       | sender | sweep         | sweep-x2k4p          | sweep-x2k4p          | 10:00    | 10:00   | 1       | 1        |
       | sender | worker        | worker-0             | worker               | 10:00    | 10:00   | 1       | 1        |
       | sender | worker        | worker-1             | worker               | 10:00    | 10:00   | 1       | 1        |
+
+  Scenario Outline: SQL with a bare name BigQuery reserves is refused here too, though DuckDB takes it
+    When the SQL "<sql>" runs
+    Then it is refused, saying "BigQuery reserves at: rename it, or write it in backquotes"
+
+    Examples:
+      | sql                                                  |
+      | SELECT 1 AS at                                       |
+      | WITH latest AS (SELECT 1 AS at) SELECT * FROM latest |
+      | SELECT at FROM (SELECT 1 AS `at`)                    |
+
+  Scenario: A reserved name in backquotes, or after a dot, runs as in BigQuery
+    When the SQL "SELECT t.at AS last_at FROM (SELECT 1 AS `at`) AS t" runs
+    Then the result is:
+      | last_at |
+      | 1       |
