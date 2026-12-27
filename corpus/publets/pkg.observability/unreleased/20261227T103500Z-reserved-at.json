@@ -1,4 +1,0 @@
-{
-  "category": "fixed",
-  "change": "`node_alert`, `node_alert_warning`, `node_disk_high` and `node_stamp_stale` run again: they named a column `at`, which BigQuery reserves, so each was refused and every evaluator run counted as failed"
-}
