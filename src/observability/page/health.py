@@ -143,11 +143,12 @@ class Health:
                 "ended": [self._signal(s) for s in answers.ended if s.ended_at and s.ended_at >= answers.at - RECENT]}
 
     def service(self, name: str) -> dict[str, Any] | None:
-        """One service: what is open there, and what ended in the last 30 days. None for a name
+        """One service: what is open there, the watching's own problems too when it does part of that,
+        and what ended in the last 30 days. None for a name
         that is no service and that no signal is about; `Unanswered` when that can't be known."""
         answers = self.read()
-        opened = [s for s in answers.opened if not self._watching(s) and self._place(s).name == name]
-        ended = [s for s in answers.ended if not self._watching(s) and self._place(s).name == name]
+        opened = [s for s in answers.opened if self._place(s).name == name]
+        ended = [s for s in answers.ended if self._place(s).name == name]
         known = self.services.get(name)
         if known is None and not opened and not ended:
             if answers.unanswered:

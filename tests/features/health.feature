@@ -262,6 +262,15 @@ Feature: What the console's Health pages are told
       And "open" lists "drops of example"
       And "ended" lists "slow_pages of example"
 
+    Scenario: What is wrong with the watching is there for the service that does it
+      Given these signals are open:
+        | rule          | severity | subject | since | evidence |
+        | ingest_silent | critical | ingest  | 10:10 |          |
+      When the console asks for "/console/health/services/integrations"
+      Then the answer is 200
+      And "open" lists "ingest_silent of integrations"
+      And it is not sure
+
     Scenario: A service with nothing wrong
       When the console asks for "/console/health/services/shop"
       Then the answer is 200
