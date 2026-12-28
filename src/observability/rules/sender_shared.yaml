@@ -2,6 +2,8 @@ id: sender_shared
 version: 1
 severity: warning
 summary: One sender name reports from two deployments at once, so its silence and its numbers are two services' mixed.
+about: sender
+restore: "Give one of the two deployments a sender name of its own, and deploy it."
 # Signal integrity: it checks the monitoring, not the service. Two deployments
 # writing one project's call log as one sender (release-controlplane's app, in
 # the namespaces release and release-schryer, before 2026-12-08) look like one

@@ -2,6 +2,8 @@ id: sender_silent
 version: 3
 severity: critical
 summary: An expected sender has sent no report for longer than its tier's silent_minutes.
+about: sender
+restore: "Check its needs first. If they are all ready, deploy it again."
 # Version 2 made its threshold a param, and its default 10 minutes, not 6. Version 3
 # reads each sender's silence from its tier (OBSERVABILITY_SENDERS, and the tiers of
 # OBSERVABILITY_THRESHOLDS): ten minutes for tight and cycle senders, nine hours for

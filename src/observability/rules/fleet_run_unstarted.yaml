@@ -2,6 +2,8 @@ id: fleet_run_unstarted
 version: 1
 severity: critical
 summary: A fleet run's time went by unstarted (skipped, lost, refused until its lateness ran out, or announced by the engine and never started).
+about: fleet
+restore: "Start the run by hand if it is still wanted. The next one starts by itself at its time."
 # Two ways, one signal per run and time (subject run@time):
 # - its newest start fact for that time says so: `skipped` or `lost` at once, and
 #   `not-started` or `cancelled` (which the engine tries again) once the time plus its

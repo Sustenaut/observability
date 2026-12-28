@@ -215,15 +215,18 @@ not on every run.
 
 A rule is one YAML file under `src/observability/rules/`: its `id`,
 `version`, `severity` (`critical`, `warning` or `info`), a one-line
-`summary`, `lookback_minutes`, and a BigQuery `query` over the facts. The
-query returns one row per subject in breach now; `subject` names it, and
+`summary`, `about` (what its subjects are: a `sender`, a `site`, a `node`; the loader lists
+them), `restore` (in words, what brings its subject back), `lookback_minutes`, and a BigQuery
+`query` over the facts. `about` and `restore` are for whoever reads a signal, and changing
+one is no new version. The query returns one row per subject in breach now; `subject` names it, and
 every other column is the signal's evidence. It reads `{{fact:<id>}}` (every
 dataset's rows, from its lookback on), and may use `{{now}}`,
 `{{projects}}`, `{{always_senders}}`, `{{expected_senders}}` (each expected sender with
 its `tier` and `silent_minutes`), `{{project_windows}}` (each project's
 `silent_minutes` for the ingest pod's reports: its quickest expected sender's, or the
 longest tier's for a project with none) and `{{listed_senders}}` (every sender
-`OBSERVABILITY_SENDERS` names, with its kind, on-demand ones too).
+`OBSERVABILITY_SENDERS` names, with its kind, on-demand ones too). `rule_failing` alone reads
+`{{failing_rules}}`, the rules that failed in this run: it is evaluated after the others.
 
 A rule may have `params`: its thresholds, each a name (lowercase letters and
 underscores) and a number, its default. The query reads one as
@@ -273,6 +276,7 @@ query: |
 | `node_disk_high` | warning | `used_percent: 85` | node health: a mount at or above `used_percent` full in the latest pass, subject `tag/node:mount` |
 | `node_stamp_stale` | critical | | node health: a stamp file (a backup's, a prune's, the link healer's) older than its own `max_age_minutes` from `NODE_PROBE`, subject `tag/node:stamp` |
 | `node_service_down` | critical | `failed_runs: 2` | node health: a local HTTP check (such as Immich's ping) failing in the latest `failed_runs` passes, subject `tag/node:check` |
+| `rule_failing` | warning | `failing_minutes: 10` | a rule whose query has failed for `failing_minutes` without a run in between that worked, so what it watches is not watched: one signal a rule, evidence `failing_since` and `why`, ended by the first run in which it works |
 
 ### Node health
 
@@ -452,6 +456,12 @@ the inbox laid over them. It reads the inbox before the table, so a file
 loaded in between is seen twice, never missed. Without the variable it only
 prints.
 
+Once its signals are written, the run says so in storage's `observability` tenant, whose head
+`evaluated` names a small file: `{"at": "…", "failed": {"RULE": {"since": "…", "why": "…"}}}`. It
+is written when what failed changes, and otherwise every five minutes. So no signal open means
+that nothing is wrong only while `at` is recent and `failed` is empty. A run that can't read the
+last one's file evaluates every rule but `rule_failing`, and says nothing new.
+
 ## The trends page
 
 `observability.sustenaut.eu/trends/integrations` shows the last day, behind the team
@@ -580,6 +590,7 @@ Some needs it only checks, and says what a person does:
   write (`k8s:observability/evaluator`), and integrations' `INGEST_SIGNALS`, whose
   `tenant` is `signals`, so the ingest pod loads what the evaluator writes. When one is
   missing, the fix is the entry to add, in storage, or in the owner's state file.
+- **The `observability` tenant** there, which lets the evaluator write whether the rules ran.
 - **The variables** `OBSERVABILITY_DATASETS`, `OBSERVABILITY_SENDERS` and
   `OBSERVABILITY_THRESHOLDS`, which must be set: the walk counts an empty variable as
   missing, so with no overrides `OBSERVABILITY_THRESHOLDS` is `{"version": 2, "rules": {}}`.

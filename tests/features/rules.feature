@@ -684,34 +684,36 @@ Feature: Rules over the facts
     Examples:
       | name  | yaml                                                                                                   | message                                                   |
       | r     | [1]                                                                                                    | r.yaml: a rule is a mapping                               |
-      | r     | {id: r, version: 1}                                                                                    | r.yaml: no lookback_minutes, query, severity, summary     |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: q, owner: me}              | r.yaml: no setting owner                                  |
-      | r     | {id: other, version: 1, severity: info, summary: s, lookback_minutes: 5, query: q}                     | r.yaml: its id is other                                   |
-      | r     | {id: r, version: 1, severity: loud, summary: s, lookback_minutes: 5, query: q}                         | r.yaml: severity is critical, warning, info, not loud     |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 1, query: q}                         | r.yaml: lookback_minutes is a whole number of minutes     |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: 'SELECT * FROM {{fact:nope}}'} | r.yaml: there is no fact nope                         |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: 'SELECT {{later}}'}        | r.yaml: there is no {{later}}                             |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: q, trend: {label: l}}      | r.yaml: a trend has label, query, threshold               |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: q, trend: [1]}             | r.yaml: a trend has label, query, threshold               |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: q, trend: {label: l, threshold: high, query: q}} | r.yaml: a trend's threshold high is not among its params |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: q, trend: {label: l, threshold: true, query: q}} | r.yaml: a trend's threshold is a number, or one of its params |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: q, trend: {label: l, threshold: 1, query: 'SELECT {{later}}'}} | r.yaml: there is no {{later}} |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: 'SELECT {{fact:Calls}}'}    | r.yaml: there is no {{fact:Calls}}                        |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: 'SELECT {{param:limit}}'}   | r.yaml: {{param:limit}} is not among its params           |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: 'SELECT {{param:Limit}}', params: {limit: 1}} | r.yaml: there is no {{param:Limit}} |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: q, params: {limit: 1}}      | r.yaml: no query uses the param limit                     |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: q, params: [1]}             | r.yaml: params maps each name to a number                 |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: q, params: {Limit: 1}}      | r.yaml: a param's name is lowercase letters and underscores, not Limit |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: q, params: {limit: ten}}    | r.yaml: the param limit is a finite number above 0, not ten |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: q, params: {limit: true}}   | r.yaml: the param limit is a finite number above 0, not True |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: 'SELECT {{param:limit}}', params: {limit: .nan}} | r.yaml: the param limit is a finite number above 0, not nan |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: 'SELECT {{param:limit}}', params: {limit: .inf}} | r.yaml: the param limit is a finite number above 0, not inf |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: 'SELECT {{param:limit}}', params: {limit: -.inf}} | r.yaml: the param limit is a finite number above 0, not -inf |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: 'SELECT {{param:limit}}', params: {limit: 0}} | r.yaml: the param limit is a finite number above 0, not 0 |
-      | r     | {id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: 'SELECT {{param:limit}}', params: {limit: -1}} | r.yaml: the param limit is a finite number above 0, not -1 |
+      | r     | {id: r, version: 1}                                                                                    | r.yaml: no about, lookback_minutes, query, restore, severity, summary     |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: q, owner: me}              | r.yaml: no setting owner                                  |
+      | r     | {id: other, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: q}                     | r.yaml: its id is other                                   |
+      | r     | {id: r, version: 1, severity: loud, summary: s, about: node, restore: r, lookback_minutes: 5, query: q}                         | r.yaml: severity is critical, warning, info, not loud     |
+      | r    | {id: r, version: 1, severity: info, summary: s, about: thing, restore: r, lookback_minutes: 5, query: q} | r.yaml: about is sender, service, site, incident, repository, need, doc, fleet, node, watching, not thing |
+      | r    | {id: r, version: 1, severity: info, summary: s, about: node, restore: '', lookback_minutes: 5, query: q} | r.yaml: restore says in words what brings its subject back |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 1, query: q}                         | r.yaml: lookback_minutes is a whole number of minutes     |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: 'SELECT * FROM {{fact:nope}}'} | r.yaml: there is no fact nope                         |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: 'SELECT {{later}}'}        | r.yaml: there is no {{later}}                             |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: q, trend: {label: l}}      | r.yaml: a trend has label, query, threshold               |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: q, trend: [1]}             | r.yaml: a trend has label, query, threshold               |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: q, trend: {label: l, threshold: high, query: q}} | r.yaml: a trend's threshold high is not among its params |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: q, trend: {label: l, threshold: true, query: q}} | r.yaml: a trend's threshold is a number, or one of its params |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: q, trend: {label: l, threshold: 1, query: 'SELECT {{later}}'}} | r.yaml: there is no {{later}} |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: 'SELECT {{fact:Calls}}'}    | r.yaml: there is no {{fact:Calls}}                        |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: 'SELECT {{param:limit}}'}   | r.yaml: {{param:limit}} is not among its params           |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: 'SELECT {{param:Limit}}', params: {limit: 1}} | r.yaml: there is no {{param:Limit}} |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: q, params: {limit: 1}}      | r.yaml: no query uses the param limit                     |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: q, params: [1]}             | r.yaml: params maps each name to a number                 |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: q, params: {Limit: 1}}      | r.yaml: a param's name is lowercase letters and underscores, not Limit |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: q, params: {limit: ten}}    | r.yaml: the param limit is a finite number above 0, not ten |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: q, params: {limit: true}}   | r.yaml: the param limit is a finite number above 0, not True |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: 'SELECT {{param:limit}}', params: {limit: .nan}} | r.yaml: the param limit is a finite number above 0, not nan |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: 'SELECT {{param:limit}}', params: {limit: .inf}} | r.yaml: the param limit is a finite number above 0, not inf |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: 'SELECT {{param:limit}}', params: {limit: -.inf}} | r.yaml: the param limit is a finite number above 0, not -inf |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: 'SELECT {{param:limit}}', params: {limit: 0}} | r.yaml: the param limit is a finite number above 0, not 0 |
+      | r     | {id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: 'SELECT {{param:limit}}', params: {limit: -1}} | r.yaml: the param limit is a finite number above 0, not -1 |
 
   Scenario: A rule's params fill its query, and a trend's threshold may be one of them
-    When a rule file "r" reads "{id: r, version: 1, severity: info, summary: s, lookback_minutes: 5, query: 'SELECT {{param:limit}} AS a, {{param:share}} AS b', params: {limit: 10, share: 0.25}, trend: {label: l, threshold: limit, query: 'SELECT {{param:share}} AS value'}}"
+    When a rule file "r" reads "{id: r, version: 1, severity: info, summary: s, about: node, restore: r, lookback_minutes: 5, query: 'SELECT {{param:limit}} AS a, {{param:share}} AS b', params: {limit: 10, share: 0.25}, trend: {label: l, threshold: limit, query: 'SELECT {{param:share}} AS value'}}"
     Then it is not refused
     When the rule file "r" is rendered with the thresholds "{limit: 12}"
     Then the result is:

@@ -2,6 +2,8 @@ id: cold_start_share
 version: 1
 severity: info
 summary: The share of a sender's answering windows in the last day that began with a cold start.
+about: sender
+restore: "Nothing is broken. If people wait too long, keep one instance of it running."
 lookback_minutes: 1440
 query: |
   SELECT

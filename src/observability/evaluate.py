@@ -6,7 +6,8 @@ same `started_at`. So a breach that lasts is written once, not every run:
 the evaluator is given the signals still open, starts a signal for each
 subject newly in breach, and ends each open one no longer in breach (or
 whose rule is gone). A rule whose query fails ends nothing: not knowing is
-not the same as all clear. A rule with params runs with its effective ones
+not the same as all clear. What failed is kept between runs (observability.store.Runs), so
+a rule that goes on failing is a signal itself: rule_failing, evaluated last. A rule with params runs with its effective ones
 (observability.thresholds), and a signal it starts records them in its
 evidence, as `thresholds`.
 
@@ -22,7 +23,7 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 from observability.config import Dataset
-from observability.rules import Rule
+from observability.rules import LAST, Rule
 
 # The open signals in BigQuery: start records whose subject and start have no
 # end record. A signal open longer than 30 days has been forgotten by this.
@@ -81,29 +82,54 @@ def open_signals(rows: list[dict[str, Any]]) -> list[Signal]:
                    emitted_at=r["emitted_at"]) for r in rows]
 
 
+@dataclass(frozen=True)
+class Failure:
+    """A rule that could not run: since when, without a run in between that worked, and why."""
+
+    since: datetime
+    why: str
+
+
+# The most of an error that is kept: it is shown to people, and written into a query.
+WHY = 300
+
+
+def why(error: Exception) -> str:
+    """An error on one short line."""
+    text = " ".join(str(error).split()) or type(error).__name__
+    return text if len(text) <= WHY else text[:WHY - 1] + "…"
+
+
 @dataclass
 class Outcome:
     signals: list[Signal]
-    failed: dict[str, str]
+    failed: dict[str, Failure]
 
 
 def evaluate(rules: list[Rule], query: Callable[[str], list[dict[str, Any]]], datasets: list[Dataset],
              always: list[tuple[str, str]], opened: list[Signal], now: datetime,
              expected: list[tuple[str, str, str, float]] | None = None,
              windows: list[tuple[str, float]] | None = None,
-             listed: list[tuple[str, str, str]] | None = None) -> Outcome:
+             listed: list[tuple[str, str, str]] | None = None,
+             before: dict[str, Failure] | None = None) -> Outcome:
     """The signals to write now: those starting, and those ending. `expected` and
     `windows` are the senders with their tiers' silences, and each project's, and
-    `listed` every sender the configuration names (observability.senders)."""
+    `listed` every sender the configuration names (observability.senders). `before` is what
+    had failed in the run before this one; None when nobody can say, and then neither can
+    rule_failing, which leaves its signals as they are."""
     still_open = {signal.key: signal for signal in opened}
     out: list[Signal] = []
-    failed: dict[str, str] = {}
+    failed: dict[str, Failure] = {}
     known = {rule.id for rule in rules}
-    for rule in rules:
+    for rule in sorted(rules, key=lambda r: r.id == LAST):  # the others in their order
+        failing = [(name, iso(f.since), f.why) for name, f in sorted(failed.items())]
         try:
-            rows = query(rule.sql(datasets, always, now, expected, windows, listed))
+            if rule.id == LAST and before is None:
+                raise ValueError("how the last run went is not known")
+            rows = query(rule.sql(datasets, always, now, expected, windows, listed, failing))
         except Exception as error:  # noqa: BLE001 - one rule failing doesn't stop the rest
-            failed[rule.id] = str(error) or type(error).__name__
+            since = before[rule.id].since if before and rule.id in before else now
+            failed[rule.id] = Failure(since, why(error))
             continue
         breaches = {}
         for row in rows:

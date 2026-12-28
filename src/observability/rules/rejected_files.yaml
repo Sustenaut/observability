@@ -2,6 +2,8 @@ id: rejected_files
 version: 2
 severity: warning
 summary: A project's buffer holds files that could not be loaded.
+about: watching
+restore: "Someone reads why the files were refused, in the ingest pod's reports, and corrects or deletes them."
 # Version 2 reads the newest of the ingest pod's reports that listed the buffer: only
 # a sweep lists rejected/, and a sweep may come only every few hours, so its lookback
 # holds one, and a pass on the files storage told of says nothing of rejected/.

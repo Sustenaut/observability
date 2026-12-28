@@ -2,6 +2,8 @@ id: need_drift
 version: 1
 severity: warning
 summary: A deploy service's need the latest walk found drifted, or missing or blocked after a walk in the last 30 days found it ready.
+about: need
+restore: "Heal the repository's needs. The next look that finds the need ready ends this."
 # 30 days, so a need that stays broken stays one signal and only a ready walk ends it.
 # The limit that remains: a need missing or blocked for more than 30 days with no ready
 # walk in them falls out of the window, and its signal ends though nothing was fixed.

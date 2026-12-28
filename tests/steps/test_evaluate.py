@@ -7,6 +7,7 @@ pubtest's result; the Thens here read the signals it printed."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -21,7 +22,7 @@ from integrations.calls import Response
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from observability import bigquery, cli, store
-from observability.evaluate import Signal
+from observability.evaluate import Signal, why
 
 from .local_bigquery import DAY, Warehouse
 
@@ -108,16 +109,50 @@ class Google:
         return out
 
 
-class Storage:
-    """The signals tenant: a buffer's put, get and list."""
+class Runs:
+    """The observability tenant: files, and the head `evaluated`, which moves as storage's do."""
 
     def __init__(self) -> None:
         self.files: dict[str, bytes] = {}
+        self.head: str | None = None
+        self.moves = 0
+        self.refuses: set[str] = set()  # the methods it answers with 503
+
+    def send(self, request, path: str) -> Response:
+        if request.method in self.refuses:
+            return Response(503, b'{"error": "down"}')
+        if request.method == "POST":
+            assert path == "files", path
+            data = request.body.split(b'filename="evaluated.json"', 1)[1].split(b"\r\n\r\n", 1)[1].split(b"\r\n--", 1)[0]
+            hash_ = hashlib.sha256(data).hexdigest()
+            self.files[hash_] = data
+            return Response(200, json.dumps({"id": hash_, "name": "evaluated.json"}).encode())
+        assert path == "head/evaluated", path
+        if request.method == "GET":
+            return Response(200, self.files[self.head], etag=f'"{self.head}"') if self.head else Response(404, b"{}")
+        asked = {"If-Match": f'"{self.head}"'} if self.head else {"If-None-Match": "*"}
+        assert asked.items() <= request.headers.items(), request.headers
+        self.head, self.moves = json.loads(request.body)["hash"], self.moves + 1
+        return Response(200, request.body)
+
+    @property
+    def said(self) -> dict | None:
+        return json.loads(self.files[self.head]) if self.head else None
+
+
+class Storage:
+    """The signals tenant: a buffer's put, get and list. The observability tenant is `runs`."""
+
+    def __init__(self) -> None:
+        self.files: dict[str, bytes] = {}
+        self.runs = Runs()
         self.refuse_writes = self.refuse_lists = False
         self.vanish: set[str] = set()
 
     def send(self, request) -> Response:
         assert request.headers["Authorization"] == "Bearer storage-token"
+        if request.url.startswith(f"{STORAGE}/observability/"):
+            return self.runs.send(request, request.url.removeprefix(f"{STORAGE}/observability/"))
         path = request.url.removeprefix(f"{STORAGE}/signals/")
         if path.startswith("list?"):
             if self.refuse_lists:
@@ -374,6 +409,54 @@ def written(ctx, google: Google, count: int, folder: str) -> None:
 @then("nothing is written to the tenant")
 def nothing_written(google: Google) -> None:
     assert not [n for n in google.storage.files if "103000" in n], google.storage.files
+
+
+# --- Whether the rules ran
+
+
+@given(parsers.parse('the rules ran at {clock}, and "{rule}" had failed since {since}'))
+def ran_failing(google: Google, clock: str, rule: str, since: str) -> None:
+    _ran(google, clock, {rule: {"since": f"{DAY}T{since}:00Z", "why": "HTTP 400"}})
+
+
+@given(parsers.parse("the rules ran at {clock}, and every one worked"))
+def ran(google: Google, clock: str) -> None:
+    _ran(google, clock, {})
+
+
+def _ran(google: Google, clock: str, failed: dict) -> None:
+    runs = google.storage.runs
+    data = json.dumps({"at": f"{DAY}T{clock}:00Z", "failed": failed}).encode()
+    runs.head = hashlib.sha256(data).hexdigest()
+    runs.files[runs.head] = data
+
+
+@given(parsers.parse("storage answers no {method} of whether the rules ran"))
+def runs_refused(google: Google, method: str) -> None:
+    google.storage.runs.refuses.add(method)
+
+
+@then(parsers.parse("the rules are said to have run at {clock}, and every one worked"))
+def said_ran(google: Google, clock: str) -> None:
+    assert google.storage.runs.said == {"at": f"{DAY}T{clock}:00Z", "failed": {}}
+
+
+@then(parsers.parse('the rules are said to have run at {clock}, and "{rule}" to have failed since {since}'))
+def said_failed(google: Google, clock: str, rule: str, since: str) -> None:
+    said = google.storage.runs.said
+    assert said and said["at"] == f"{DAY}T{clock}:00Z", said
+    assert said["failed"][rule]["since"] == f"{DAY}T{since}:00Z" and "Not found: Table" in said["failed"][rule]["why"], said
+
+
+@then("nothing new is said of whether the rules ran")
+def said_nothing(google: Google) -> None:
+    assert google.storage.runs.moves == 0
+
+
+@when("an error of many lines is put on one")
+def long_error(ctx) -> None:
+    long = why(ValueError("no\n  table " + "x" * 400))
+    ctx.attempt(lambda: {"start": long[:10], "end": long[-2:], "length": len(long), "none": why(KeyError())})
 
 
 @when("the pods' Google credentials are read")

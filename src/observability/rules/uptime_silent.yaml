@@ -2,6 +2,8 @@ id: uptime_silent
 version: 1
 severity: critical
 summary: The uptime probe has recorded nothing for more than its silent_minutes (15 by default), so no site's answers are known.
+about: watching
+restore: "Check the needs of observability first, whose uptime probe this is. If they are all ready, deploy it again."
 # One subject, uptime: the probe is one Cloud Run job, which Cloud Scheduler starts
 # every five minutes, so fifteen minutes is three runs missed. With no row in the
 # lookback it is silent too, as an always-on sender never seen is.

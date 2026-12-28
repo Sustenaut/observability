@@ -2,6 +2,8 @@ id: links_unchecked
 version: 1
 severity: warning
 summary: A doc whose links the nightly link check could not try three nights in a row, its repository's home node not attached or not there.
+about: doc
+restore: "Bring the repository's home node back. Then the next nightly check tries the links again."
 # A night is unchecked when the job had no egress (no node attached: EGRESS_NODE empty) or
 # the node was offline, not the exit in use, or tailscale failed: the notes say which.
 # One such night is a node asleep; three in a row, the newest three rows of the doc, is a
