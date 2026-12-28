@@ -1,6 +1,7 @@
 id: need_drift
 version: 1
 severity: warning
+title: "The need {need} is not in place"
 summary: A deploy service's need the latest walk found drifted, or missing or blocked after a walk in the last 30 days found it ready.
 about: need
 restore: "Heal the repository's needs. The next look that finds the need ready ends this."

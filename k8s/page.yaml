@@ -1,5 +1,6 @@
-# The trends page (observability.page.main:app), in its own pod with the reader's
-# key, which can only read. Nothing reaches it but oauth2-proxy (oauth2-proxy.yaml):
+# The trends page and what the console's Health pages ask for (observability.page.main:app),
+# in its own pod. It can only read: BigQuery as the reader, and storage's tenants signals and
+# observability as k8s:observability/page. Nothing reaches it but oauth2-proxy (oauth2-proxy.yaml):
 # admin/network-policy.yaml lets in only the proxy's pods, and the ingress routes only
 # to the proxy. Its settings are the evaluator's, the ConfigMap evaluator-settings.
 apiVersion: v1
@@ -32,6 +33,7 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
+        fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -44,6 +46,15 @@ spec:
           env:
             - name: OBSERVABILITY_GOOGLE_CREDENTIAL_FILE
               value: /etc/google/credential.json
+            - name: OBSERVABILITY_STORAGE_URL
+              value: https://storage.sustenaut.eu
+            # Whose tokens count on /console/ (observability.page.console).
+            - name: OBSERVABILITY_TOKEN_ISSUER
+              value: https://auth.sustenaut.eu/realms/team
+            - name: OBSERVABILITY_TOKEN_AUDIENCE
+              value: https://observability.sustenaut.eu
+            - name: OBSERVABILITY_TOKEN_CLIENT
+              value: console
           envFrom:
             - configMapRef:
                 name: evaluator-settings
@@ -70,6 +81,9 @@ spec:
             limits:
               memory: 256Mi
           volumeMounts:
+            - name: storage-token
+              mountPath: /var/run/secrets/storage.sustenaut.eu
+              readOnly: true
             - name: google-token
               mountPath: /var/run/secrets/google
               readOnly: true
@@ -77,6 +91,13 @@ spec:
               mountPath: /etc/google
               readOnly: true
       volumes:
+        - name: storage-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: storage.sustenaut.eu
+                  path: token
+                  expirationSeconds: 600
         - name: google-token
           projected:
             sources:

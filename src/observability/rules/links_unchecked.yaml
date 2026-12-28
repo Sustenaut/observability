@@ -1,6 +1,7 @@
 id: links_unchecked
 version: 1
 severity: warning
+title: "The links in {doc} are not checked"
 summary: A doc whose links the nightly link check could not try three nights in a row, its repository's home node not attached or not there.
 about: doc
 restore: "Bring the repository's home node back. Then the next nightly check tries the links again."

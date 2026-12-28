@@ -1,6 +1,7 @@
 id: storage_unreachable
 version: 2
 severity: critical
+title: "Storage keeps failing the ingest pod"
 summary: Storage failed the ingest pod in failed_cycles or more of its latest window_cycles cycles (3 of 5 by default).
 about: service
 restore: "Check storage's needs first. If they are all ready, deploy it again."

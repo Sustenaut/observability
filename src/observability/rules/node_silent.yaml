@@ -1,6 +1,7 @@
 id: node_silent
 version: 1
 severity: critical
+title: "{node} is offline"
 summary: A watched tailnet node the control plane had offline in the node probe's latest offline_runs passes (2 by default).
 about: node
 restore: "No job here reaches a node: someone at it checks its power and network."

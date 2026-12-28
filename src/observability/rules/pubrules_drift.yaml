@@ -1,6 +1,7 @@
 id: pubrules_drift
 version: 1
 severity: warning
+title: "It is behind the shared rules"
 summary: A repository on the release board that the latest nightly check found behind pubrules's latest release, or whose main fails pubrules sync --check.
 about: repository
 restore: "The next nightly brings the repository up to date. If its pull request there is red, that has to be put right first."

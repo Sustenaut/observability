@@ -1,8 +1,10 @@
 id: fleet_run_silent
 version: 1
 severity: critical
+title: "Nothing is known of the fleet runs"
 summary: The convergence engine has said nothing of a state repository's fleet runs for longer than silent_minutes (120 by default), so their times may pass unstarted.
 about: fleet
+service: convergence-engine
 restore: "Check the convergence engine's needs first. If they are all ready, deploy the engine again."
 # The engine writes a look of each declared run every 30 minutes, so 120 minutes
 # tolerates a put or three storage dropped. One subject per state repository, not per

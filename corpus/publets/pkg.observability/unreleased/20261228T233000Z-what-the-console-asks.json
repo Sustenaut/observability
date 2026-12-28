@@ -1,0 +1,4 @@
+{
+  "category": "added",
+  "change": "The page's pod answers the console's Health pages at `/console/health`: what is wrong now by service, what brings it back, and whether that can be known. It reads who asks from the console's token alone, and the services from the new variable `OBSERVABILITY_SERVICES`. A rule about a fleet run or the watching names its `service`, and every rule has a `title`, what is wrong in a few words"
+}

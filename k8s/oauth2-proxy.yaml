@@ -4,7 +4,10 @@
 # observability-oidc).
 # It lets in only people with the role observability, from the token's access claim
 # (the team access page at auth.sustenaut.eu/realms/team/access is the one list).
-# Open without sign-in: /healthz.
+# Open without sign-in: /healthz, and the paths under /console/, where the page's pod checks
+# the token the console's server sends (observability.page.console) and reads no X-Forwarded-*
+# header. That Authorization header must reach it unchanged, so no --pass-authorization-header
+# and no --skip-jwt-bearer-tokens here.
 apiVersion: v1
 kind: Service
 metadata:
@@ -59,6 +62,9 @@ spec:
             - --cookie-samesite=lax
             - --skip-provider-button=true
             - --skip-auth-route=GET=^/healthz$
+            - --skip-auth-route=GET=^/console/health$
+            - --skip-auth-route=GET=^/console/health/chart$
+            - --skip-auth-route=GET=^/console/health/services/[^/]+(/[^/]+)?$
             - --silence-ping-logging=true
           env:
             - name: OAUTH2_PROXY_CLIENT_ID

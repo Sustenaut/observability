@@ -1,6 +1,7 @@
 id: link_dead
 version: 1
 severity: warning
+title: "Dead links in {doc}"
 summary: A doc whose links the nightly link check found failing three nights in a row, through the home node its repository attached.
 about: doc
 restore: "Correct or remove the failing links in the doc. The next nightly check that finds them working ends this."

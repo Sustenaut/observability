@@ -1,6 +1,7 @@
 id: node_alert_warning
 version: 1
 severity: warning
+title: "An alarm on {node}: {name}"
 summary: A Netdata alarm raised WARNING on a watched node in the node probe's latest pass.
 about: node
 restore: "No job here reaches a node: someone looks at the alarm on the node itself."

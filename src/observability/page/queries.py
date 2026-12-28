@@ -206,6 +206,24 @@ def _context(evidence: dict[str, Any]) -> str:
     return "ingest" if "project" in evidence else ""
 
 
+def span(started_at: datetime, ended_at: datetime | None, now: datetime) -> tuple[datetime, datetime]:
+    """What a signal's page and its chart show: from before it began to after it ended."""
+    return started_at - BEFORE, min(now, (ended_at or now) + AFTER)
+
+
+def _minutes(since: datetime, until: datetime) -> int:
+    return max(2, int((until - since).total_seconds() // 60) + 2)
+
+
+def chart(query: Callable[[str], list[dict[str, Any]]], datasets: list[Dataset], rule: rules.Rule, subject: str,
+          since: datetime, until: datetime) -> list[dict[str, Any]]:
+    """The rule's trend for one subject, a `bucket` and a `value` each; none when it has no trend."""
+    if rule.trend is None:
+        return []
+    return sorted((r for r in query(rule.trend_sql(datasets, _minutes(since, until), until))
+                   if r["subject"] == subject and since <= utc(r["bucket"]) <= until), key=lambda r: r["bucket"])
+
+
 def signal(query: Callable[[str], list[dict[str, Any]]], datasets: list[Dataset], every: dict[str, rules.Rule],
            rule_id: str, subject: str, started_at: datetime, now: datetime) -> SignalView | None:
     """Everything a signal's page shows, or None when there is no such signal."""
@@ -223,8 +241,8 @@ def signal(query: Callable[[str], list[dict[str, Any]]], datasets: list[Dataset]
         return None
     row = found[0]
     ended = utc(row["ended_at"]) if row.get("ended_at") is not None else None
-    since, until = started_at - BEFORE, min(now, (ended or now) + AFTER)
-    minutes = max(2, int((until - since).total_seconds() // 60) + 2)
+    since, until = span(started_at, ended, now)
+    minutes = _minutes(since, until)
     evidence = json.loads(row["evidence"]) if isinstance(row["evidence"], str) else dict(row["evidence"] or {})
     out = SignalView(now, rule, row, since, until, evidence)
 
@@ -234,10 +252,7 @@ def signal(query: Callable[[str], list[dict[str, Any]]], datasets: list[Dataset]
     def within(r: dict[str, Any]) -> bool:
         return since <= utc(r["bucket"]) <= until
 
-    if rule.trend is not None:
-        out.trend = sorted((r for r in query(rule.trend_sql(datasets, minutes, until))
-                            if r["subject"] == subject and within(r)),
-                           key=lambda r: r["bucket"])
+    out.trend = chart(query, datasets, rule, subject, since, until)
     out.context = _context(evidence)
     project = evidence.get("project", subject.split("/")[0])
     if out.context == "plugin":

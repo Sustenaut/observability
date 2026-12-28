@@ -1,6 +1,7 @@
 id: storage_failures
 version: 1
 severity: warning
+title: "{sender_prefix} can't write to storage"
 summary: A sender failed to write to storage in the last 6 minutes.
 about: sender
 restore: "It ends by itself when storage answers. If other senders write without trouble, check this one's needs: its right to write may be gone."
