@@ -460,7 +460,8 @@ Once its signals are written, the run says so in storage's `observability` tenan
 `evaluated` names a small file: `{"at": "…", "failed": {"RULE": {"since": "…", "why": "…"}}}`. It
 is written when what failed changes, and otherwise every five minutes. So no signal open means
 that nothing is wrong only while `at` is recent and `failed` is empty. A run that can't read the
-last one's file evaluates every rule but `rule_failing`, and says nothing new.
+last one's file evaluates every rule but `rule_failing`. When storage did not answer it says nothing
+new; a file it could not make sense of it replaces.
 
 ## The trends page
 

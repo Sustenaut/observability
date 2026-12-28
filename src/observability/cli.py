@@ -170,6 +170,10 @@ def evaluate(when: str | None, transport: Any, storage_token: Any = None) -> int
         try:
             before, moved_from = runs.latest()
             failing = before.failed if before else {}
+        except store.Unreadable as error:
+            # Nor may what is kept of the runs ever stop them: this one's file replaces it.
+            print(f"observability: how the last run went could not be read: {error}", file=sys.stderr)
+            moved_from, failing = error.hash_, None
         except IntegrationError as error:
             # The rules run all the same: only how long one has failed is not known.
             print(f"observability: how the last run went could not be read: {error}", file=sys.stderr)

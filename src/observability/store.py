@@ -126,6 +126,22 @@ class Run:
     failed: dict[str, Failure] = field(default_factory=dict)
 
 
+def _moment(text: str) -> datetime:
+    """A time of the file's, which names its zone."""
+    found = datetime.fromisoformat(text)
+    if found.tzinfo is None:
+        raise ValueError(f"{text} has no zone")
+    return found
+
+
+class Unreadable(ValueError):
+    """The head names a file that says nothing of a run; `hash_` is what moving on from it takes."""
+
+    def __init__(self, hash_: str):
+        super().__init__("its file is not one of this version's")
+        self.hash_ = hash_
+
+
 class Runs:
     """The head `evaluated` of storage's observability tenant: the latest run."""
 
@@ -136,17 +152,19 @@ class Runs:
 
     def latest(self) -> tuple[Run | None, str | None]:
         """The latest run and its file's hash, which moving on from it takes; None and
-        None before the first."""
+        None before the first. A file that is no run, as another version may leave, is Unreadable."""
         from integrations.clients.storage import NotFound  # noqa: PLC0415
 
         try:
             data, hash_ = self.storage.get_head(self.HEAD)
         except NotFound:
             return None, None
-        found = json.loads(data)
-        return Run(datetime.fromisoformat(found["at"]),
-                   {rule: Failure(datetime.fromisoformat(f["since"]), f["why"])
-                    for rule, f in found["failed"].items()}), hash_
+        try:
+            found = json.loads(data)
+            return Run(_moment(found["at"]), {rule: Failure(_moment(f["since"]), str(f["why"]))
+                                              for rule, f in found["failed"].items()}), hash_
+        except (AttributeError, KeyError, TypeError, ValueError):
+            raise Unreadable(hash_) from None
 
     def keep(self, run: Run, before: Run | None, hash_: str | None) -> None:
         """Say that this run was made, unless the head says as much already."""

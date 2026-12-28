@@ -425,8 +425,12 @@ def ran(google: Google, clock: str) -> None:
 
 
 def _ran(google: Google, clock: str, failed: dict) -> None:
-    runs = google.storage.runs
-    data = json.dumps({"at": f"{DAY}T{clock}:00Z", "failed": failed}).encode()
+    _kept(google, json.dumps({"at": f"{DAY}T{clock}:00Z", "failed": failed}))
+
+
+@given(parsers.parse("the file kept of the last run reads '{text}'"))
+def _kept(google: Google, text: str) -> None:
+    runs, data = google.storage.runs, text.encode()
     runs.head = hashlib.sha256(data).hexdigest()
     runs.files[runs.head] = data
 
@@ -446,6 +450,12 @@ def said_failed(google: Google, clock: str, rule: str, since: str) -> None:
     said = google.storage.runs.said
     assert said and said["at"] == f"{DAY}T{clock}:00Z", said
     assert said["failed"][rule]["since"] == f"{DAY}T{since}:00Z" and "Not found: Table" in said["failed"][rule]["why"], said
+
+
+@then(parsers.parse('the rules are said to have run at {clock}, and only "{rule}" failed'))
+def said_only(google: Google, clock: str, rule: str) -> None:
+    said = google.storage.runs.said
+    assert said and (said["at"], list(said["failed"])) == (f"{DAY}T{clock}:00Z", [rule]), said
 
 
 @then("nothing new is said of whether the rules ran")

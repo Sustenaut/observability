@@ -3,7 +3,7 @@ version: 1
 severity: warning
 summary: A warm sender took more than 5 seconds to answer a request in the last 6 minutes.
 about: sender
-restore: "It often ends by itself. If it began with a deploy, deploy the released version before that one."
+restore: "It often ends by itself. If it began with a deploy, deploy the released version before it."
 lookback_minutes: 10
 query: |
   SELECT

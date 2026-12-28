@@ -340,6 +340,24 @@ Feature: The evaluator
       And it writes nothing for "rule_failing"
       And nothing new is said of whether the rules ran
 
+    Scenario Outline: What was kept of the last run never stops the rules, and is replaced
+      Given the open signal "rule_failing" for "plugin_errors" since 10:10
+      And the file kept of the last run reads '<text>'
+      When the evaluator runs at 10:30
+      Then the exit code is 1
+      And stderr mentions "how the last run went could not be read"
+      And it starts "storage_errors" for "example" as warning
+      And it writes nothing for "rule_failing"
+      And the rules are said to have run at 10:30, and only "rule_failing" failed
+
+      Examples:
+        | text                                                                                   |
+        | not json                                                                               |
+        | []                                                                                     |
+        | {"at": "2026-11-01T10:28:00Z", "failed": {"drops": "x"}}                               |
+        | {"at": "2026-11-01T10:28:00", "failed": {}}                                            |
+        | {"at": "2026-11-01T10:28:00Z"}                                                         |
+
     Scenario: That the rules ran could not be kept
       Given storage answers no PUT of whether the rules ran
       When the evaluator runs at 10:30

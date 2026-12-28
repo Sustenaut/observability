@@ -3,7 +3,7 @@ version: 1
 severity: warning
 summary: A rule that could not run for longer than failing_minutes (10 by default, several runs in a row), so what it watches is not watched.
 about: watching
-restore: "Someone corrects the rule, or gives BigQuery what it says is missing: why says which. Until then nothing it watches is reported."
+restore: "Someone corrects the rule, or gives BigQuery what it says is missing: the error it gives says which. Until then nothing it watches is reported."
 # The evaluator says which rules failed, this run's among them, and since when (the head
 # `evaluated` of storage's observability tenant keeps that between runs), so it runs this
 # one after all others. It ends with the first run in which the rule works again. Without
