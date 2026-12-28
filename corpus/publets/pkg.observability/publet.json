@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.12.1 is released as v0.12.1 from commit 97e29c73aa602856ded1fc636732c17a03f6aeba.",
+      "content": "observability 0.13.0 is released as v0.13.0 from commit 869e43b66d71a5866f9312e5a7c918219d1d09a6.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.12.1",
+            "0.13.0",
             "",
             "",
-            "v0.12.1",
-            "97e29c73aa602856ded1fc636732c17a03f6aeba"
+            "v0.13.0",
+            "869e43b66d71a5866f9312e5a7c918219d1d09a6"
           ]
         ]
       },
-      "scope": "the published release v0.12.1 of observability",
+      "scope": "the published release v0.13.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "97e29c73aa602856ded1fc636732c17a03f6aeba"
+          "revision": "869e43b66d71a5866f9312e5a7c918219d1d09a6"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.12.1 was released on 2026-12-27 from commit 97e29c73aa602856ded1fc636732c17a03f6aeba with these changes.",
+      "content": "observability 0.13.0 was released on 2026-12-28 from commit 869e43b66d71a5866f9312e5a7c918219d1d09a6 with these changes.",
       "data": {
         "columns": [
           {
@@ -57,25 +57,25 @@
         ],
         "rows": [
           [
-            "fixed",
-            "`node_alert`, `node_alert_warning`, `node_disk_high` and `node_stamp_stale` run again: they named a column `at`, which BigQuery reserves, so each was refused and every evaluator run counted as failed"
+            "changed",
+            "Move to the latest pub* releases"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.12.1 of observability",
+      "scope": "the published release v0.13.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "97e29c73aa602856ded1fc636732c17a03f6aeba"
+          "revision": "869e43b66d71a5866f9312e5a7c918219d1d09a6"
         }
       ]
     },
     "security": {
       "class": "archival",
-      "content": "observability 0.12.1 passed these security checks before release on 2026-12-27.",
+      "content": "observability 0.13.0 passed these security checks before release on 2026-12-28.",
       "data": {
         "columns": [
           {
@@ -107,44 +107,44 @@
             "approval",
             "",
             "",
-            "https://github.com/Sustenaut/release-controlplane/actions/runs/52096004233"
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/52392469775"
           ],
           [
             "approval",
             "approved_plan",
             "",
             "",
-            "879a85981f6e9e10db189c0075bdc2ebaa0c0173f32af3c3e9ccfda0e683116a"
+            "72e849b2c7d59d4647a5582c2e361d6c1d1418b2a770fe3951930667e75746f6"
           ],
           [
             "approval",
             "approved_sha",
             "",
             "",
-            "97e29c73aa602856ded1fc636732c17a03f6aeba"
+            "869e43b66d71a5866f9312e5a7c918219d1d09a6"
           ],
           [
             "approval",
             "cut_sha",
             "",
             "",
-            "97e29c73aa602856ded1fc636732c17a03f6aeba"
+            "869e43b66d71a5866f9312e5a7c918219d1d09a6"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.12.1 of observability",
+      "scope": "the published release v0.13.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "97e29c73aa602856ded1fc636732c17a03f6aeba"
+          "revision": "869e43b66d71a5866f9312e5a7c918219d1d09a6"
         }
       ]
     }
   },
-  "created": "2026-12-27T00:00:00Z",
+  "created": "2026-12-28T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",
