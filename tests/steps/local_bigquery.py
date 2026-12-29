@@ -43,8 +43,8 @@ def schema(table: str) -> list[dict]:
 
 
 def moment(clock: str) -> datetime:
-    """A time of the fixtures' day, such as 10:00:30."""
-    return datetime.fromisoformat(f"{DAY}T{clock}")
+    """A time of the fixtures' day, such as 10:00:30, or of the day it names itself."""
+    return datetime.fromisoformat(clock if "T" in clock else f"{DAY}T{clock}")
 
 
 def complete(table: str, row: dict, n: int) -> dict:

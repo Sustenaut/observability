@@ -10,10 +10,11 @@ from typing import Any
 
 from observability import config, rules, senders, services, thresholds
 from observability.cli import GOOGLE_FILE, RUNS_TENANT, STORAGE, TENANT, TOKEN_FILE, credential
-from observability.page import console
+from observability.page import console, slas
 from observability.page.app import create_app
 from observability.page.health import Health, Kept, reading
 from observability.page.queries import chart, signal, trends
+from observability.page.slas import Slas
 from observability.store import Runs, Store
 
 # The realm whose tokens the console passes on, this service's name in them, and the
@@ -44,12 +45,13 @@ def build(env: Mapping[str, str], *, transport: Any = None, storage_token: Any =
         lambda rule_id, subject, started: signal(query, datasets, every, rule_id, subject, started, clock()))
     storage = Storage(caller, TENANT, base_url=env[STORAGE], token=storage_token,
                       token_file=None if storage_token else Path(TOKEN_FILE))
+    known = services.parse(env.get(services.VARIABLE, ""))
     health = Health(Kept(reading(query, Store(storage).pending, Runs(storage.for_tenant(RUNS_TENANT)).latest, clock), clock),
-                    every, services.parse(env.get(services.VARIABLE, "")),
+                    every, known,
                     lambda rule, subject, since, until: chart(query, datasets, rule, subject, since, until), clock)
     realm = TeamRealm(caller, issuer=env[ISSUER], audience=env[AUDIENCE], client=env[CLIENT],
                       clock=lambda: clock().timestamp())
-    console.add(app, health, realm.person)
+    console.add(app, health, Slas(Kept(slas.reading(query, clock), clock), known), realm.person)
     return app
 
 

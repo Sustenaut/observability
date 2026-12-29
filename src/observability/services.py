@@ -23,13 +23,22 @@ VARIABLE = "OBSERVABILITY_SERVICES"
 
 
 @dataclass(frozen=True)
+class Promise:
+    """How soon a failure is noticed: what a tier asks for, and nothing of how often one happens."""
+
+    tier: str
+    seconds: float | None  # None for a sender whose silence nobody watches
+
+
+@dataclass(frozen=True)
 class Service:
     name: str
     repository: str = ""  # OWNER/NAME; empty when no repository deploys it
     project: str = ""
     kind: str = "service"
     address: str = ""  # what its uptime is checked at; empty when it isn't
-    senders: frozenset[str] = field(default_factory=frozenset)
+    uptime: Promise | None = None
+    senders: dict[str, Promise] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -48,10 +57,16 @@ def parse(text: str) -> dict[str, Service]:
         return {}
     try:
         return {name: Service(name, given["repository"] or "", given["project"], given["kind"],
-                              (given["uptime"] or {}).get("address") or "", frozenset(given["senders"]))
+                              (given["uptime"] or {}).get("address") or "",
+                              _promise(given["uptime"]) if given["uptime"] else None,
+                              {sender: _promise(its) for sender, its in given["senders"].items()})
                 for name, given in json.loads(text).items()}
     except (AttributeError, KeyError, TypeError, ValueError):
         raise ValueError(f"{VARIABLE} is not a list of services as pubfleet writes it") from None
+
+
+def _promise(given: dict[str, Any]) -> Promise:
+    return Promise(given["tier"], given["seconds"])
 
 
 def place(about: str, subject: str, evidence: dict[str, Any], services: dict[str, Service], named: str = "") -> Place:
@@ -68,7 +83,7 @@ def place(about: str, subject: str, evidence: dict[str, Any], services: dict[str
     elif about == "service":
         found, name = services.get(subject), subject
     elif about == "site":
-        found, name = _site(str(evidence.get("url", "")), services), subject
+        found, name = checked_at(str(evidence.get("url", "")), services), subject
     elif about == "node":
         found, name = _node(str(evidence.get("project", "")), services), pair.split(":")[0]
     else:  # repository, need, doc: OWNER/NAME first
@@ -99,7 +114,7 @@ def _sender(parts: list[str], services: dict[str, Service]) -> Service | None:
     return _only(having) or _only([s for s in there if _plain(s.name) == _plain(parts[0])]) or _only(there)
 
 
-def _site(url: str, services: dict[str, Service]) -> Service | None:
+def checked_at(url: str, services: dict[str, Service]) -> Service | None:
     """The service checked at this very address, or the only one checked at its host: the
     probe's own name for a site is not the service's."""
     host = urlsplit(url).hostname
