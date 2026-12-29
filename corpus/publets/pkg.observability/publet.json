@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.14.1 is released as v0.14.1 from commit 4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743.",
+      "content": "observability 0.14.2 is released as v0.14.2 from commit deb9ad85e41ec7bf59da19c2b58d93a941185524.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.14.1",
+            "0.14.2",
             "",
             "",
-            "v0.14.1",
-            "4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743"
+            "v0.14.2",
+            "deb9ad85e41ec7bf59da19c2b58d93a941185524"
           ]
         ]
       },
-      "scope": "the published release v0.14.1 of observability",
+      "scope": "the published release v0.14.2 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743"
+          "revision": "deb9ad85e41ec7bf59da19c2b58d93a941185524"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.14.1 was released on 2026-12-29 from commit 4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743 with these changes.",
+      "content": "observability 0.14.2 was released on 2026-12-29 from commit deb9ad85e41ec7bf59da19c2b58d93a941185524 with these changes.",
       "data": {
         "columns": [
           {
@@ -58,24 +58,24 @@
         "rows": [
           [
             "added",
-            "The page's pod answers the console's Health pages at `/console/health`: what is wrong now by service, what brings it back, and whether that can be known. It reads who asks from the console's token alone, and the services from the new variable `OBSERVABILITY_SERVICES`. A rule about a fleet run or the watching names its `service`, and every rule has a `title`, what is wrong in a few words"
+            "The page's pod answers the console at `/console/health/slas`: how soon each service's failure is noticed, whether its site answered the uptime probe lately, and its recorded outages of the last 30 days"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.14.1 of observability",
+      "scope": "the published release v0.14.2 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743"
+          "revision": "deb9ad85e41ec7bf59da19c2b58d93a941185524"
         }
       ]
     },
     "security": {
       "class": "archival",
-      "content": "observability 0.14.1 passed these security checks before release on 2026-12-29.",
+      "content": "observability 0.14.2 passed these security checks before release on 2026-12-29.",
       "data": {
         "columns": [
           {
@@ -107,39 +107,39 @@
             "approval",
             "",
             "",
-            "https://github.com/Sustenaut/release-controlplane/actions/runs/52460501819"
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/52465822656"
           ],
           [
             "approval",
             "approved_plan",
             "",
             "",
-            "f231458d9b934cd4cae04728106a7f05e320a0474020aa7e1610f91017a2bc49"
+            "e01f50a70fe50d85b82e0edeff6ed713265c870529ab4cdb2649de37e490f6db"
           ],
           [
             "approval",
             "approved_sha",
             "",
             "",
-            "4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743"
+            "deb9ad85e41ec7bf59da19c2b58d93a941185524"
           ],
           [
             "approval",
             "cut_sha",
             "",
             "",
-            "4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743"
+            "deb9ad85e41ec7bf59da19c2b58d93a941185524"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.14.1 of observability",
+      "scope": "the published release v0.14.2 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743"
+          "revision": "deb9ad85e41ec7bf59da19c2b58d93a941185524"
         }
       ]
     }
