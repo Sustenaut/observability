@@ -1,4 +1,0 @@
-{
-  "category": "added",
-  "change": "The page's pod answers the console at `/console/health/slas`: how soon each service's failure is noticed, whether its site answered the uptime probe lately, and its recorded outages of the last 30 days"
-}
