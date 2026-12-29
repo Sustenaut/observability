@@ -2,6 +2,8 @@ id: link_dead
 version: 1
 severity: warning
 summary: A doc whose links the nightly link check found failing three nights in a row, through the home node its repository attached.
+about: doc
+restore: "Correct or remove the failing links in the doc. The next nightly check that finds them working ends this."
 # The nightly checks every doc's links each night and records passes too. A link that
 # fails one night may be a host down for the night; three nights in a row, the newest
 # three rows of the doc, is a link that needs mending. The next night that passes ends

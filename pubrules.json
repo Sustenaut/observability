@@ -181,6 +181,17 @@
         "inbox": true
       },
       {
+        "type": "storage.tenant",
+        "name": "observability",
+        "storage": "Sustenaut/storage",
+        "url": "https://storage.sustenaut.eu",
+        "write": [
+          "k8s:observability/evaluator"
+        ],
+        "private": true,
+        "heads": true
+      },
+      {
         "type": "github.variable-entry",
         "repository": "Sustenaut/integrations",
         "variable": "INGEST_SIGNALS",

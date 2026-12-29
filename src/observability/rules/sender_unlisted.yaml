@@ -2,6 +2,8 @@ id: sender_unlisted
 version: 1
 severity: warning
 summary: A sender writes the call log, but OBSERVABILITY_SENDERS does not name it, so no SLA watches it.
+about: sender
+restore: "Add the sender to the service's SLA, or stop it if it shouldn't run."
 # Signal integrity: it checks the monitoring, not the service. A sender the
 # configuration (release-state's SLA block) leaves out is one whose silence
 # nothing would notice: sender_silent and the heartbeat alert watch only the

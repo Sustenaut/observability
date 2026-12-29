@@ -18,6 +18,8 @@ GOOGLE_FILE = "OBSERVABILITY_GOOGLE_CREDENTIAL_FILE"
 # reads back those not loaded yet; without it, it only prints them.
 STORAGE = "OBSERVABILITY_STORAGE_URL"
 TENANT = "signals"
+# Where it says that the rules ran, and which could not.
+RUNS_TENANT = "observability"
 # The pod's projected service-account token for storage, always here: no path
 # to it is taken from outside.
 TOKEN_FILE = "/var/run/secrets/storage.sustenaut.eu/token"
@@ -151,8 +153,10 @@ def evaluate(when: str | None, transport: Any, storage_token: Any = None) -> int
     caller = Caller("Sustenaut/observability", "evaluator", transport=transport)
     warehouse = Warehouse(caller, credential(os.environ.get(GOOGLE_FILE, "")))
     url = os.environ.get(STORAGE, "")
-    signals = store.Store(Storage(caller, TENANT, base_url=url, token=storage_token,
-                                  token_file=None if storage_token else Path(TOKEN_FILE))) if url else None
+    storage = Storage(caller, TENANT, base_url=url, token=storage_token,
+                      token_file=None if storage_token else Path(TOKEN_FILE)) if url else None
+    signals = store.Store(storage) if storage else None
+    runs = store.Runs(storage.for_tenant(RUNS_TENANT)) if storage else None
     try:
         # Storage first: a file loaded between the two is then in both, never in neither.
         pending = signals.pending() if signals else []
@@ -161,13 +165,27 @@ def evaluate(when: str | None, transport: Any, storage_token: Any = None) -> int
     except IntegrationError as error:
         # Without them every breach would start again, so nothing is evaluated.
         raise ValueError(f"could not read the open signals: {error}") from None
+    before, moved_from, failing = None, None, {}
+    if runs:
+        try:
+            before, moved_from = runs.latest()
+            failing = before.failed if before else {}
+        except store.Unreadable as error:
+            # Nor may what is kept of the runs ever stop them: this one's file replaces it.
+            print(f"observability: how the last run went could not be read: {error}", file=sys.stderr)
+            moved_from, failing = error.hash_, None
+        except IntegrationError as error:
+            # The rules run all the same: only how long one has failed is not known.
+            print(f"observability: how the last run went could not be read: {error}", file=sys.stderr)
+            runs = failing = None
     outcome = evaluator.evaluate(list(every.values()), warehouse.query, datasets, senders.always(expected),
                                  opened, now, senders.expected(expected, tiers),
-                                 senders.windows(expected, tiers, datasets), senders.listed(expected))
+                                 senders.windows(expected, tiers, datasets), senders.listed(expected),
+                                 failing)
     for signal in outcome.signals:
         print(json.dumps(signal.record(), sort_keys=True))
-    for rule, error in sorted(outcome.failed.items()):
-        print(f"observability: {rule} failed, so its signals stay as they were: {error}", file=sys.stderr)
+    for rule, failure in sorted(outcome.failed.items()):
+        print(f"observability: {rule} failed, so its signals stay as they were: {failure.why}", file=sys.stderr)
     unwritten = False
     if signals:
         try:
@@ -179,4 +197,11 @@ def evaluate(when: str | None, transport: Any, storage_token: Any = None) -> int
         else:
             if where:
                 print(f"observability: wrote {len(outcome.signals)} signals to {TENANT}/{where}", file=sys.stderr)
+            # Only now: a run whose signals nobody can see is no run to whoever asks.
+            try:
+                if runs:
+                    runs.keep(store.Run(now, outcome.failed), before, moved_from)
+            except IntegrationError as error:
+                print(f"observability: that the rules ran could not be kept: {error}", file=sys.stderr)
+                unwritten = True
     return 1 if outcome.failed or unwritten else 0

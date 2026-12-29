@@ -101,6 +101,12 @@ Feature: The evaluator
     And stderr mentions "plugin_errors failed, so its signals stay as they were"
     And it writes nothing for "example/service/slack.post"
 
+  Scenario: A rule that failed once is no signal yet
+    Given BigQuery refuses queries of "calls"
+    When the evaluator runs at 10:30
+    Then the exit code is 1
+    And it writes nothing for "rule_failing"
+
   Scenario: A query BigQuery is still running is asked after again
     Given BigQuery answers each query only on the second ask
     When the evaluator runs at 10:30
@@ -273,3 +279,94 @@ Feature: The evaluator
       | pod       | account   | automount | audience                                                                                                     | token                         | credential_dir | credential                  |
       | evaluator | evaluator | false     | //iam.googleapis.com/projects/948171295184/locations/global/workloadIdentityPools/services/providers/sustenaut-k3s | /var/run/secrets/google/token | /etc/google    | /etc/google/credential.json |
       | page      | page      | false     | //iam.googleapis.com/projects/948171295184/locations/global/workloadIdentityPools/services/providers/sustenaut-k3s | /var/run/secrets/google/token | /etc/google    | /etc/google/credential.json |
+
+  Rule: It says whether the rules ran, in storage's observability tenant
+
+    Background:
+      Given the environment sets "OBSERVABILITY_STORAGE_URL" to "https://storage.example.test"
+
+    Scenario: The first run says so
+      When the evaluator runs at 10:30
+      Then it succeeds
+      And the rules are said to have run at 10:30, and every one worked
+
+    Scenario: A run that found what the last one did is said only after five minutes
+      Given the rules ran at 10:26, and every one worked
+      When the evaluator runs at 10:30
+      Then it succeeds
+      And nothing new is said of whether the rules ran
+
+    Scenario: After five minutes it is said again
+      Given the rules ran at 10:25, and every one worked
+      When the evaluator runs at 10:30
+      Then the rules are said to have run at 10:30, and every one worked
+
+    Scenario: A rule that fails is said at once, with why
+      Given the rules ran at 10:28, and every one worked
+      And BigQuery refuses queries of "calls"
+      When the evaluator runs at 10:30
+      Then the exit code is 1
+      And the rules are said to have run at 10:30, and "plugin_errors" to have failed since 10:30
+
+    Scenario: A rule that goes on failing keeps when that began, and is a signal after ten minutes
+      Given the rules ran at 10:24, and "plugin_errors" had failed since 10:20
+      And BigQuery refuses queries of "calls"
+      When the evaluator runs at 10:30
+      Then the exit code is 1
+      And the rules are said to have run at 10:30, and "plugin_errors" to have failed since 10:20
+      And it starts "rule_failing" for "plugin_errors" as warning with "failing_since" "2026-11-01T10:20:00Z"
+      And it writes nothing for "rule_failing" on "slow_pages"
+
+    Scenario: The signal ends with the first run in which the rule works
+      Given the rules ran at 10:28, and "plugin_errors" had failed since 10:00
+      And the open signal "rule_failing" for "plugin_errors" since 10:10
+      When the evaluator runs at 10:30
+      Then it ends "rule_failing" for "plugin_errors", started at 10:10
+      And the rules are said to have run at 10:30, and every one worked
+
+    Scenario: Signals that could not be written are no run
+      Given storage refuses writes
+      When the evaluator runs at 10:30
+      Then the exit code is 1
+      And nothing new is said of whether the rules ran
+
+    Scenario: The rules run even when nobody can say how the last run went
+      Given the open signal "rule_failing" for "plugin_errors" since 10:10
+      And storage answers no GET of whether the rules ran
+      When the evaluator runs at 10:30
+      Then the exit code is 1
+      And stderr mentions "how the last run went could not be read"
+      And it starts "storage_errors" for "example" as warning
+      And it writes nothing for "rule_failing"
+      And nothing new is said of whether the rules ran
+
+    Scenario Outline: What was kept of the last run never stops the rules, and is replaced
+      Given the open signal "rule_failing" for "plugin_errors" since 10:10
+      And the file kept of the last run reads '<text>'
+      When the evaluator runs at 10:30
+      Then the exit code is 1
+      And stderr mentions "how the last run went could not be read"
+      And it starts "storage_errors" for "example" as warning
+      And it writes nothing for "rule_failing"
+      And the rules are said to have run at 10:30, and only "rule_failing" failed
+
+      Examples:
+        | text                                                                                   |
+        | not json                                                                               |
+        | []                                                                                     |
+        | {"at": "2026-11-01T10:28:00Z", "failed": {"drops": "x"}}                               |
+        | {"at": "2026-11-01T10:28:00", "failed": {}}                                            |
+        | {"at": "2026-11-01T10:28:00Z"}                                                         |
+
+    Scenario: That the rules ran could not be kept
+      Given storage answers no PUT of whether the rules ran
+      When the evaluator runs at 10:30
+      Then the exit code is 1
+      And stderr mentions "that the rules ran could not be kept"
+
+    Scenario: What is kept of an error is one short line
+      When an error of many lines is put on one
+      Then the result's "start" is "no table x"
+      And the result's "end" is "x…"
+      And the result's "length" is "300"
+      And the result's "none" is "KeyError"

@@ -2,6 +2,8 @@ id: uptime_down
 version: 1
 severity: critical
 summary: A site whose latest failed_runs uptime probes (2 by default) all failed, each run trying it twice.
+about: site
+restore: "Check its needs first. If they are all ready, deploy it again. If it began with a deploy, deploy the released version before it."
 # The probe records every run, up or not, so a target's newest rows say how it stands:
 # its newest failed_runs all failing opens a signal, and the next run it answers ends
 # it. Fewer rows than failed_runs is not down yet. The probe runs every five minutes,

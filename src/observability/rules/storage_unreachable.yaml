@@ -2,6 +2,8 @@ id: storage_unreachable
 version: 2
 severity: critical
 summary: Storage failed the ingest pod in failed_cycles or more of its latest window_cycles cycles (3 of 5 by default).
+about: service
+restore: "Check storage's needs first. If they are all ready, deploy it again."
 # One subject, storage. A cycle is one two-minute bucket of the ingest pod's, across
 # every project: it failed when storage failed any project's. The newest
 # window_cycles of them are judged, so a single failure is storage_errors' alone,

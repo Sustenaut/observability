@@ -6,9 +6,14 @@ Each rule is one `.yaml` file here:
     version: 1                  # up whenever what it finds could change
     severity: critical          # critical, warning or info
     summary: One sentence on what it finds.
+    about: sender               # what its subjects are (ABOUT)
+    restore: One or two sentences on what brings its subject back.
     lookback_minutes: 60        # how far back the facts it reads go
     query: |                    # BigQuery standard SQL over the facts
       SELECT ... AS subject, ...
+
+`about` and `restore` are for whoever reads a signal: which service it is about, and what
+to do. They never change what the rule finds, so changing one needs no new version.
 
 A query returns one row per subject in breach now; `subject` names it, and
 every other column is the signal's evidence. It reads facts as
@@ -21,7 +26,8 @@ a table of the senders expected to report all the time (`project`,
 `{{project_windows}}`, each project's `silent_minutes` for the ingest pod's
 reports (senders.windows), and `{{listed_senders}}`, every sender
 OBSERVABILITY_SENDERS names, of any kind, on-demand too (`project`,
-`sender_prefix`, `kind`).
+`sender_prefix`, `kind`), and `{{failing_rules}}`, the rules that failed in this run (`rule`,
+`since`, `why`), which only the one evaluated last can know (LAST).
 
 A rule may have `params`, its thresholds: each a name (lowercase letters and
 underscores) and a number, its default. The query reads one as
@@ -64,7 +70,22 @@ from observability import facts
 from observability.config import Dataset
 
 SEVERITIES = ("critical", "warning", "info")
-KEYS = {"id", "version", "severity", "summary", "lookback_minutes", "query"}
+KEYS = {"id", "version", "severity", "summary", "about", "restore", "lookback_minutes", "query"}
+# What a rule's subjects are, by how they are written:
+ABOUT = {
+    "sender": "PROJECT/SENDER, and maybe more after it",
+    "service": "a service of the SLA block",
+    "site": "a target of the uptime probe",
+    "incident": "a service, or PROJECT/SENDER when its evidence's kind is heartbeat",
+    "repository": "OWNER/NAME, and maybe more after it",
+    "need": "OWNER/NAME/UNIT/NEED",
+    "doc": "OWNER/NAME/PATH",
+    "fleet": "a fleet run, or the state repository whose runs they are",
+    "node": "TAG/NODE, and maybe more after it",
+    "watching": "a part of the watching itself: ingest, a probe, a rule",
+}
+# The rule that is evaluated after all others, on how they went.
+LAST = "rule_failing"
 OPTIONAL = {"trend", "params"}
 TREND_KEYS = {"label", "threshold", "query"}
 FACT = re.compile(r"\{\{fact:([a-z_]+)\}\}")
@@ -72,7 +93,8 @@ PARAM = re.compile(r"\{\{param:([a-z_]+)\}\}")
 PARAM_NAME = re.compile(r"[a-z_]+")
 # Anything in double braces: each must be a fact, a param or a known placeholder.
 BRACED = re.compile(r"\{\{(.*?)\}\}")
-KNOWN = {"now", "projects", "always_senders", "expected_senders", "project_windows", "listed_senders"}
+KNOWN = {"now", "projects", "always_senders", "expected_senders", "project_windows", "listed_senders",
+         "failing_rules"}
 
 
 @dataclass(frozen=True)
@@ -90,6 +112,8 @@ class Rule:
     summary: str
     lookback_minutes: int
     query: str
+    about: str
+    restore: str
     trend: Trend | None = None
     # Its params, by name: the file's defaults, or the effective ones once
     # OBSERVABILITY_THRESHOLDS is applied (observability.thresholds).
@@ -98,12 +122,14 @@ class Rule:
     def sql(self, datasets: list[Dataset], always: list[tuple[str, str]], now: datetime,
             expected: list[tuple[str, str, str, float]] | None = None,
             windows: list[tuple[str, float]] | None = None,
-            listed: list[tuple[str, str, str]] | None = None) -> str:
+            listed: list[tuple[str, str, str]] | None = None,
+            failing: list[tuple[str, str, str]] | None = None) -> str:
         """The query for these datasets and senders, at `now`, with the rule's params:
         `expected` each sender with its tier and silence, `windows` each project's,
-        `listed` every sender the configuration names, with its kind."""
+        `listed` every sender the configuration names, with its kind, `failing` each rule
+        that failed, since when and why."""
         return render(self.query, self.lookback_minutes, datasets, always, now, self.params, expected, windows,
-                      listed)
+                      listed, failing)
 
     def trend_sql(self, datasets: list[Dataset], minutes: int, now: datetime) -> str:
         """The trend's query, over `minutes` up to `now`, with the rule's params."""
@@ -127,7 +153,8 @@ def render(query: str, lookback_minutes: int, datasets: list[Dataset], always: l
            now: datetime, params: dict[str, float] | None = None,
            expected: list[tuple[str, str, str, float]] | None = None,
            windows: list[tuple[str, float]] | None = None,
-           listed: list[tuple[str, str, str]] | None = None) -> str:
+           listed: list[tuple[str, str, str]] | None = None,
+           failing: list[tuple[str, str, str]] | None = None) -> str:
     """A query over the facts, its placeholders filled in: the rules', and any other
     reader's, such as the trends page. `params` are the effective params its
     `{{param:<name>}}` read."""
@@ -144,7 +171,9 @@ def render(query: str, lookback_minutes: int, datasets: list[Dataset], always: l
             .replace("{{always_senders}}", table(("project", "sender_prefix"), always))
             .replace("{{expected_senders}}", table(("project", "sender_prefix", "tier", "silent_minutes"), senders))
             .replace("{{project_windows}}", table(("project", "silent_minutes"), project_windows))
-            .replace("{{listed_senders}}", table(("project", "sender_prefix", "kind"), listed or [])))
+            .replace("{{listed_senders}}", table(("project", "sender_prefix", "kind"), listed or []))
+            # Last, so nothing in an error's own words is taken for a placeholder.
+            .replace("{{failing_rules}}", table(("rule", "since", "why"), failing or [])))
 
 
 def literal(value: str) -> str:
@@ -173,6 +202,10 @@ def parse(name: str, data: object) -> Rule:
         raise ValueError(f"{name}.yaml: its id is {data['id']}")
     if data["severity"] not in SEVERITIES:
         raise ValueError(f"{name}.yaml: severity is {', '.join(SEVERITIES)}, not {data['severity']}")
+    if data["about"] not in ABOUT:
+        raise ValueError(f"{name}.yaml: about is {', '.join(ABOUT)}, not {data['about']}")
+    if not isinstance(data["restore"], str) or not data["restore"].strip():
+        raise ValueError(f"{name}.yaml: restore says in words what brings its subject back")
     if not isinstance(data["lookback_minutes"], int) or data["lookback_minutes"] < 2:
         raise ValueError(f"{name}.yaml: lookback_minutes is a whole number of minutes, at least 2")
     declared = params(name, data.get("params"))
@@ -185,7 +218,8 @@ def parse(name: str, data: object) -> Rule:
     if unused:
         raise ValueError(f"{name}.yaml: no query uses the param {', '.join(unused)}")
     return Rule(id=name, version=str(data["version"]), severity=data["severity"], summary=str(data["summary"]),
-                lookback_minutes=data["lookback_minutes"], query=query, trend=found, params=declared)
+                lookback_minutes=data["lookback_minutes"], query=query, about=data["about"],
+                restore=data["restore"].strip(), trend=found, params=declared)
 
 
 def is_number(value: object) -> bool:

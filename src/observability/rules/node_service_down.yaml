@@ -2,6 +2,8 @@ id: node_service_down
 version: 1
 severity: critical
 summary: A local HTTP check on a watched node (such as Immich's ping) failing in the node probe's latest failed_runs passes (2 by default).
+about: node
+restore: "No job here reaches a node: someone restarts the service on it."
 # The node stops beating as itself while one fails, so the SLA block pages; this says
 # which service. Fewer rows than failed_runs is not down yet.
 params:

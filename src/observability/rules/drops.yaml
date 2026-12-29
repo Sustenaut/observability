@@ -2,6 +2,8 @@ id: drops
 version: 1
 severity: warning
 summary: A sender dropped call records in the last 6 minutes.
+about: sender
+restore: "Storage is probably not taking its files: check the needs of storage, then this sender's. It ends by itself once they are taken. Don't restart it before that, or the waiting records are lost."
 lookback_minutes: 10
 query: |
   SELECT

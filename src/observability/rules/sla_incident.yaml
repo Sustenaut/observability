@@ -2,6 +2,8 @@ id: sla_incident
 version: 1
 severity: critical
 summary: Cloud Monitoring has a critical SLA incident open, a site down or a sender silent, until it closes.
+about: incident
+restore: "Check its needs first. If they are all ready, deploy it again."
 # Cloud Monitoring judges the SLAs (shared-infra's sla-monitoring.tf) and sends each
 # incident, opened and closed, into observability.incidents; this follows it: a signal
 # opens with the incident's newest notification saying open and ends with the one

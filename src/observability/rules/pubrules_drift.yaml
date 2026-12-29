@@ -2,6 +2,8 @@ id: pubrules_drift
 version: 1
 severity: warning
 summary: A repository on the release board that the latest nightly check found behind pubrules's latest release, or whose main fails pubrules sync --check.
+about: repository
+restore: "The next nightly brings the repository up to date. If its pull request there is red, that has to be put right first."
 # The nightly checks every repository each night and records passes too, so the newest
 # row of a repository's check says how it stands: a fail opens a signal, and the next
 # night's pass ends it. Three days, so a night the nightly does not run leaves an open

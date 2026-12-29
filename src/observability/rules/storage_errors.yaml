@@ -2,6 +2,8 @@ id: storage_errors
 version: 1
 severity: warning
 summary: Storage did not answer the ingest pod for a project in its latest cycle.
+about: watching
+restore: "It ends by itself when storage answers. If it lasts, check storage's needs."
 # storage_unreachable's version 1, a warning now: a single cycle failing is worth
 # seeing, and only several in a row are worth waking someone for.
 lookback_minutes: 10

@@ -6,6 +6,9 @@ same signals always give the same bytes, and the file is named for its
 content, so writing one again replaces it. What is in the inbox is what the
 ingest pod hasn't loaded yet, so the evaluator reads it back, with
 observability.signals, to know which signals are open (`still_open`).
+
+Whether the rules ran is kept apart, in the tenant `observability` (`Runs`): the
+head `evaluated` names a small JSON file, {"at", "failed": {RULE: {"since", "why"}}}.
 """
 
 from __future__ import annotations
@@ -13,11 +16,12 @@ from __future__ import annotations
 import hashlib
 import io
 import json
-from datetime import datetime, timezone
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 
 import fastavro
 
-from observability.evaluate import Signal
+from observability.evaluate import Failure, Signal, iso
 
 INBOX = "inbox/signals/"
 _TIME = {"type": "long", "logicalType": "timestamp-micros"}
@@ -107,3 +111,67 @@ class Store:
         where = place(now, data)
         self.storage.put_buffer(where, data)
         return where
+
+
+# A run that found what the one before it did is written again only after this long, so
+# the head says when the rules last ran to within about this and the time between runs.
+AGAIN = timedelta(minutes=5)
+
+
+@dataclass(frozen=True)
+class Run:
+    """An evaluation whose signals were written: when, and which rules could not run."""
+
+    at: datetime
+    failed: dict[str, Failure] = field(default_factory=dict)
+
+
+def _moment(text: str) -> datetime:
+    """A time of the file's, which names its zone."""
+    found = datetime.fromisoformat(text)
+    if found.tzinfo is None:
+        raise ValueError(f"{text} has no zone")
+    return found
+
+
+class Unreadable(ValueError):
+    """The head names a file that says nothing of a run; `hash_` is what moving on from it takes."""
+
+    def __init__(self, hash_: str):
+        super().__init__("its file is not one of this version's")
+        self.hash_ = hash_
+
+
+class Runs:
+    """The head `evaluated` of storage's observability tenant: the latest run."""
+
+    HEAD = "evaluated"
+
+    def __init__(self, storage):  # integrations.clients.storage.Storage
+        self.storage = storage
+
+    def latest(self) -> tuple[Run | None, str | None]:
+        """The latest run and its file's hash, which moving on from it takes; None and
+        None before the first. A file that is no run, as another version may leave, is Unreadable."""
+        from integrations.clients.storage import NotFound  # noqa: PLC0415
+
+        try:
+            data, hash_ = self.storage.get_head(self.HEAD)
+        except NotFound:
+            return None, None
+        try:
+            found = json.loads(data)
+            return Run(_moment(found["at"]), {rule: Failure(_moment(f["since"]), str(f["why"]))
+                                              for rule, f in found["failed"].items()}), hash_
+        except (AttributeError, KeyError, TypeError, ValueError):
+            raise Unreadable(hash_) from None
+
+    def keep(self, run: Run, before: Run | None, hash_: str | None) -> None:
+        """Say that this run was made, unless the head says as much already."""
+        if before and before.failed.keys() == run.failed.keys() and run.at - before.at < AGAIN:
+            return
+        data = json.dumps({"at": iso(run.at), "failed": {rule: {"since": iso(f.since), "why": f.why}
+                                                         for rule, f in sorted(run.failed.items())}},
+                          ensure_ascii=False).encode()
+        stored = self.storage.upload_file(data, name="evaluated.json")
+        self.storage.move_head(self.HEAD, stored["id"], if_match=hash_)
