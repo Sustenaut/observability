@@ -64,6 +64,7 @@ spec:
             - --skip-auth-route=GET=^/healthz$
             - --skip-auth-route=GET=^/console/health$
             - --skip-auth-route=GET=^/console/health/chart$
+            - --skip-auth-route=GET=^/console/health/slas$
             - --skip-auth-route=GET=^/console/health/services/[^/]+(/[^/]+)?$
             - --silence-ping-logging=true
           env:

@@ -194,6 +194,19 @@ def holds(warehouse: Warehouse, dataset: str, fixture: str) -> None:
     warehouse.load(dataset, fixture)
 
 
+@given("Cloud Monitoring sent these notifications:")
+def notifications(warehouse: Warehouse, datatable) -> None:
+    head, *rows = datatable
+    warehouse.incidents([{**{k: row[k] for k in ("incident", "service", "kind", "state", "started")}, "at": row["sent"], "sender": "none",
+                          "ended_at": row["ended"]} for row in (dict(zip(head, r)) for r in rows)])
+
+
+@given("the uptime probe recorded:")
+def probed(warehouse: Warehouse, datatable) -> None:
+    head, *rows = datatable
+    warehouse.uptime_probes([dict(zip(head, r)) for r in rows])
+
+
 # --- Whens
 
 
@@ -232,7 +245,7 @@ def proxy(ctx) -> None:
     parts = list(yaml.safe_load_all((ROOT / "k8s/oauth2-proxy.yaml").read_text(encoding="utf-8")))
     args = next(p for p in parts if p["kind"] == "Deployment")["spec"]["template"]["spec"]["containers"][0]["args"]
     routes = [a.split("=GET=", 1)[1] for a in args if a.startswith("--skip-auth-route=")]
-    paths = ["/healthz", "/console/health", "/console/health/chart", "/console/health/services/example",
+    paths = ["/healthz", "/console/health", "/console/health/chart", "/console/health/slas", "/console/health/services/example",
              "/console/health/services/acme/library", "/console/health/services/a/b/c", "/console/other",
              "/trends/integrations/", "/signals/drops/20261101T102000Z/a"]
     ctx.attempt(lambda: [{"path": p, "open": str(any(re.search(r, p) for r in routes)).lower()} for p in paths])
@@ -304,3 +317,47 @@ def points(ctx) -> None:
 @then(parsers.re(r"BigQuery was asked (?P<count>\d+) times?"))
 def asked(world: World, count: str) -> None:
     assert world.asked == int(count)
+
+
+def _slas(ctx) -> dict[str, dict]:
+    return {s["name"]: s for s in ctx.outcome.value["services"]}
+
+
+@then("the SLAs are:")
+def the_slas(ctx, datatable) -> None:
+    def said(promise: dict | None) -> str:
+        return f"{promise['tier']} {promise['seconds']}" if promise else ""
+
+    head, *rows = datatable
+    found = [{**s, "uptime": said(s["uptime"]), "senders": ", ".join(f"{x['name']} {said(x)}" for x in s["senders"]),
+              "outages": "unknown" if s["outages"] is None else ""} for s in ctx.outcome.value["services"]]
+    assert [[s[h] for h in head] for s in found] == rows
+
+
+@then(parsers.parse('the outages of "{name}" are:'))
+def the_outages(ctx, name: str, datatable) -> None:
+    head, *rows = datatable
+    assert [[str(o[h] or "") for h in head] for o in _slas(ctx)[name]["outages"]] == rows
+
+
+@then(parsers.parse('the outages of "{name}" are not known'))
+def no_outages(ctx, name: str) -> None:
+    assert _slas(ctx)[name]["outages"] is None
+
+
+@then(parsers.parse('it says that "{part}" is missing'))
+def missing(ctx, part: str) -> None:
+    assert ctx.outcome.value["unanswered"] == [part]
+
+
+@then("the sites answered:")
+def answers(ctx, datatable) -> None:
+    head, *rows = datatable
+    found = [{"name": s["name"], **s["answer"], "at": s["answer"]["at"][11:16], "up": str(s["answer"]["up"]).lower()}
+             for s in ctx.outcome.value["services"] if s["answer"]]
+    assert [[a[h] for h in head] for a in found] == rows
+
+
+@then(parsers.parse('"{name}" at "{address}" is probed and has no SLA'))
+def no_sla(ctx, name: str, address: str) -> None:
+    assert [(o["name"], o["address"], o["answer"]["up"]) for o in ctx.outcome.value["others"]] == [(name, address, True)]

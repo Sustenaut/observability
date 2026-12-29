@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 
 from observability import links
 from observability.page.health import Health, Unanswered
+from observability.page.slas import Slas
 
 PREFIX = "/console/"
 ROLE = "observability"
@@ -26,7 +27,7 @@ def refused(status: int, reason: str) -> JSONResponse:
     return JSONResponse({"refused": reason}, status_code=status, headers=HEADERS)
 
 
-def add(app: FastAPI, health: Health, person: Callable[[str], Any]) -> None:
+def add(app: FastAPI, health: Health, slas: Slas, person: Callable[[str], Any]) -> None:
     """The console's paths on `app`. `person` reads an Authorization header: who it is of
     (integrations.team_realm), or raises with a `status` and a `reason`."""
     from integrations.team_realm import TokenRefused  # noqa: PLC0415 - with the page's dependencies
@@ -55,6 +56,10 @@ def add(app: FastAPI, health: Health, person: Callable[[str], Any]) -> None:
     def service(name: str) -> JSONResponse:
         found = health.service(name)
         return JSONResponse(found, headers=HEADERS) if found else refused(404, "no-such-service")
+
+    @app.get("/console/health/slas")
+    def promised() -> JSONResponse:
+        return JSONResponse(slas.all(), headers=HEADERS)
 
     @app.get("/console/health/chart")
     def chart(rule: str, started: str, subject: str) -> JSONResponse:

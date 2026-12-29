@@ -338,6 +338,82 @@ Feature: What the console's Health pages are told
       And the console asks for "/console/health/chart?rule=drops&started=20261101T102000Z&subject=example/app"
       Then the answer is 503
 
+  Rule: What was promised, and what was recorded
+
+    Scenario: How soon each failure is noticed, by service
+      When the console asks for "/console/health/slas"
+      Then the answer is 200
+      And the SLAs are:
+        | name        | repository   | uptime    | senders                    | outages |
+        | annex       |              |           |                            | unknown |
+        | example     | acme/example | tight 600 | app tight 120, web tight 120 |       |
+        | example-two |              |           |                            | unknown |
+        | house       |              |           | nuc tight 120              | unknown |
+        | recipes     |              | tight 600 | cook tight 120             |         |
+        | releases    | acme/board   | tight 600 |                            |         |
+        | shop        |              | tight 600 |                            |         |
+        | watcher     | acme/watcher |           |                            | unknown |
+
+    Scenario: Each outage once, with how long it lasted, the newest first
+      Given Cloud Monitoring sent these notifications:
+        | incident | service | kind      | state  | started          | ended            | sent             |
+        | a        | example | uptime    | open   | 2026-10-20T10:00 |                  | 2026-10-20T10:01 |
+        | a        | example | uptime    | closed | 2026-10-20T10:00 | 2026-10-20T10:12 | 2026-10-20T10:13 |
+        | b        | example | uptime    | closed | 2026-10-25T08:00 | 2026-10-25T09:00 | 2026-10-25T09:01 |
+        | b        | example | uptime    | open   | 2026-10-25T08:00 |                  | 2026-10-25T09:02 |
+        | c        | shop    | uptime    | closed | 2026-10-26T08:00 | 2026-10-26T09:00 | 2026-10-26T09:01 |
+        | d        | example | heartbeat | closed | 2026-10-27T08:00 | 2026-10-27T09:00 | 2026-10-27T09:01 |
+      When the console asks for "/console/health/slas"
+      Then the outages of "example" are:
+        | started              | ended                | seconds |
+        | 2026-10-25T08:00:00Z | 2026-10-25T09:00:00Z | 3600    |
+        | 2026-10-20T10:00:00Z | 2026-10-20T10:12:00Z | 720     |
+
+    Scenario: Incidents that overlap are one outage
+      Given Cloud Monitoring sent these notifications:
+        | incident | service | kind   | state  | started          | ended            | sent             |
+        | a        | example | uptime | closed | 2026-10-20T10:00 | 2026-10-20T10:30 | 2026-10-20T10:31 |
+        | b        | example | uptime | closed | 2026-10-20T10:05 | 2026-10-20T10:20 | 2026-10-20T10:21 |
+        | c        | example | uptime | closed | 2026-10-20T10:25 | 2026-10-20T10:40 | 2026-10-20T10:41 |
+      When the console asks for "/console/health/slas"
+      Then the outages of "example" are:
+        | started              | ended                | seconds |
+        | 2026-10-20T10:00:00Z | 2026-10-20T10:40:00Z | 2400    |
+
+    Scenario: One that lasts counts until now, and only the 30 days count
+      Given Cloud Monitoring sent these notifications:
+        | incident | service | kind   | state  | started          | ended            | sent             |
+        | a        | example | uptime | closed | 2026-10-01T10:00 | 2026-10-01T10:30 | 2026-10-01T10:31 |
+        | b        | example | uptime | closed | 2026-10-02T10:00 | 2026-10-02T10:31 | 2026-10-02T10:32 |
+        | c        | example | uptime | open   | 2026-11-01T10:20 |                  | 2026-11-01T10:21 |
+      When the console asks for "/console/health/slas"
+      Then the outages of "example" are:
+        | started              | ended                | seconds |
+        | 2026-11-01T10:20:00Z |                      | 600     |
+        | 2026-10-02T10:00:00Z | 2026-10-02T10:31:00Z | 60      |
+
+    Scenario: Whether each site answers now, by its address and not the probe's name for it
+      Given the uptime probe recorded:
+        | target   | url                          | at    | up    |
+        | example  | https://example.test/healthz | 10:20 | false |
+        | example  | https://example.test/healthz | 10:25 | true  |
+        | board    | https://release.test/healthz | 10:25 | false |
+        | shop     | https://home.test/shop/      | 10:10 | true  |
+        | review   | https://review.test/healthz  | 10:25 | true  |
+      When the console asks for "/console/health/slas"
+      Then the sites answered:
+        | name     | at    | up    | detail             |
+        | example  | 10:25 | true  | HTTP 200           |
+        | releases | 10:25 | false | HTTP 503, not 200  |
+      And "review" at "https://review.test/healthz" is probed and has no SLA
+
+    Scenario: BigQuery doesn't answer: the promises stand, and no outage is said to be none
+      Given BigQuery doesn't answer
+      When the console asks for "/console/health/slas"
+      Then the answer is 200
+      And the outages of "example" are not known
+      And it says that "bigquery" is missing
+
   Rule: Only the token says who asks
 
     Scenario Outline: A token that doesn't count
@@ -370,6 +446,7 @@ Feature: What the console's Health pages are told
         | /healthz                                 | true  |
         | /console/health                          | true  |
         | /console/health/chart                    | true  |
+        | /console/health/slas                     | true  |
         | /console/health/services/example         | true  |
         | /console/health/services/acme/library    | true  |
         | /console/health/services/a/b/c           | false |

@@ -537,6 +537,7 @@ The console's Health pages (Sustenaut/console) are drawn from three paths, which
 |---|---|
 | `GET /console/health` | what is wrong now: one entry in `services` for each service with a signal open, the worst first, `watching` for what is wrong with the watching itself, and `ended` for the last day |
 | `GET /console/health/services/NAME` | one service: its signals `open`, and those `ended` in the last 30 days |
+| `GET /console/health/slas` | every service of `OBSERVABILITY_SERVICES`: how soon its failure is noticed, by `uptime` and by each of its `senders`; the uptime probe's last `answer`; and its `outages` of the last 30 days, which are Cloud Monitoring's uptime incidents, those that overlap as one, or null when they aren't known. `others` are the sites that are probed and in no SLA |
 | `GET /console/health/chart?rule=&started=&subject=` | the rule's trend around one signal; `started` is the signal's `key` |
 
 - **Whether it can be known.** `sure` is true only while the rules ran in the last ten minutes, every

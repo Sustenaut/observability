@@ -20,7 +20,7 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Generic, Protocol, TypeVar
 
 from observability import facts, links
 from observability.evaluate import Signal, iso
@@ -103,16 +103,26 @@ def reading(query: Callable[[str], list[dict[str, Any]]], pending: Callable[[], 
     return read
 
 
-class Kept:
+class Read(Protocol):
+    """What was read, and which parts didn't answer."""
+
+    @property
+    def unanswered(self) -> tuple[str, ...]: ...
+
+
+R = TypeVar("R", bound=Read)
+
+
+class Kept(Generic[R]):
     """One answer for everyone who asks within a minute, and one question at a time."""
 
-    def __init__(self, read: Callable[[], Answers], clock: Callable[[], datetime]):
+    def __init__(self, read: Callable[[], R], clock: Callable[[], datetime]):
         self._read, self._clock = read, clock
         self._lock = threading.Lock()
-        self._answers: Answers | None = None
+        self._answers: R | None = None
         self._until: datetime | None = None
 
-    def __call__(self) -> Answers:
+    def __call__(self) -> R:
         with self._lock:
             if self._answers is None or self._until is None or self._clock() >= self._until:
                 self._answers = self._read()
