@@ -296,6 +296,66 @@ Feature: What the console's Health pages are told
       Then the answer is 503
       And the result's "refused" is "BigQuery didn't answer, so this can't be known now. Try again in a moment."
 
+  Rule: Whether Slack was told is said only as far as the notifier keeps it
+
+    Scenario: What was posted, what no route posts, and what it has not told yet
+      Given these signals are open:
+        | rule             | severity | subject     | since | evidence |
+        | drops            | warning  | example/app | 08:00 |          |
+        | cold_start_share | info     | example/app | 09:00 |          |
+        | slow_pages       | warning  | example/app | 10:29 |          |
+      And these signals ended:
+        | rule       | severity | subject     | since | ended | evidence |
+        | plugin_errors | warning | example/app | 07:00 | 07:30 |          |
+        | drops | warning | example/web | 06:00 | 06:30 |          |
+      And the notifier dealt with:
+        | rule             | subject     | since | start    | end   |
+        | drops            | example/app | 08:00 | 08:04    |       |
+        | cold_start_share | example/app | 09:00 | left out |       |
+        | plugin_errors    | example/app | 07:00 | left out | 07:34 |
+        | drops            | example/web | 06:00 | old      |       |
+      When the console asks for "/console/health/services/example"
+      Then Slack was told:
+        | rule             | began    | ended    |
+        | drops            | 08:04    |          |
+        | slow_pages       | not_told |          |
+        | cold_start_share | left_out |          |
+        | plugin_errors    | left_out | 07:34    |
+        | drops            | unknown  | not_told |
+      And the result's "told" is "True"
+
+    Scenario: What it has forgotten is not known
+      Given "drops" of "example/app" began 20 days ago and ended 8 days ago
+      And "slow_pages" of "example/app" began 20 days ago and ended 6 days ago
+      And the notifier dealt with:
+        | rule | subject | since | start | end |
+      When the console asks for "/console/health/services/example"
+      Then Slack was told:
+        | rule       | began    | ended    |
+        | slow_pages | not_told | not_told |
+        | drops      | unknown  | unknown  |
+
+    Scenario: When it can't be read, only that is unknown
+      Given these signals are open:
+        | rule  | severity | subject     | since | evidence |
+        | drops | warning  | example/app | 08:00 |          |
+      And what the notifier keeps can't be read
+      When the console asks for "/console/health/services/example"
+      Then Slack was told:
+        | rule  | began   | ended |
+        | drops | unknown |       |
+      And the result's "told" is "False"
+      And it is sure
+
+    Scenario: What pages a phone is Cloud Monitoring's own critical incident
+      Given these signals are open:
+        | rule         | severity | subject | since | evidence    |
+        | sla_incident | critical | example | 10:14 | kind=uptime |
+      When the console asks for "/console/health"
+      Then its first signal has:
+        | field | value |
+        | phone | true  |
+
   Rule: What a rule measured, around one signal
 
     Background:

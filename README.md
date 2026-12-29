@@ -531,7 +531,7 @@ pull request here, so rules and their routes stay versioned files.
 
 ## What the console asks
 
-The console's Health pages (Sustenaut/console) are drawn from three paths, which only read:
+The console's Health pages (Sustenaut/console) are drawn from four paths, which only read:
 
 | Path | What it answers |
 |---|---|
@@ -549,6 +549,11 @@ The console's Health pages (Sustenaut/console) are drawn from three paths, which
   derives from release-state's SLA block: a site by its address, a sender by its project, a need
   by its repository. A rule about a fleet run or the watching names the service in its file. What
   can't be placed keeps its own name.
+- **Who was told.** Each signal's `slack` says of its start, and of its end once it has one, whether
+  Slack was told: `told` with `at`, `left_out` when no route of the notifier's posts it, `not_told`, or
+  `unknown`. It comes from what the notifier keeps, which forgets a signal a week after its end; `told`
+  is false when that can't be read. `phone` marks what Cloud Monitoring is set to page through iLert.
+  Whether anyone was reached is not known here.
 - **How fresh.** The signals waiting in storage's inbox count at once. One read serves everyone for
   a minute (ten seconds when a part didn't answer), so BigQuery is asked once a minute at most.
 - **Who may ask.** The console's server sends the token of the person looking, traded for this
