@@ -94,9 +94,10 @@
       "plugin": "storage.api",
       "paths": [
         ".github/workflows/deploy.yml",
-        "src/observability/store.py",
         "src/observability/cli.py",
-        "src/observability/page/main.py"
+        "src/observability/page/main.py",
+        "src/observability/store.py",
+        "src/observability/told.py"
       ],
       "mode": "required"
     },

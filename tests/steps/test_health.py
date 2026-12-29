@@ -178,6 +178,32 @@ def _pending(google: Google, signal: Signal) -> None:
     google.storage.files[store.place(signal.emitted_at, data)] = data
 
 
+@given("the notifier dealt with:")
+def dealt(google: Google, datatable) -> None:
+    """Its start and its end: a time it was posted at, "left out", "old" for an older version's, or nothing."""
+    kept: dict[str, dict] = {}
+    for rule, subject, since, *whats in datatable[1:]:
+        signal = kept[json.dumps([rule, subject, moment(since).isoformat()])] = {}
+        for what, said in zip(("open", "ended"), whats):
+            if said:
+                signal[what] = moment(said if ":" in said else since).isoformat()
+            if said and said != "old":
+                signal.setdefault("slack", {})[what] = said != "left out"
+    google.storage.posted = json.dumps({"started": moment("00:01").isoformat(), "signals": kept}).encode()
+
+
+@given("what the notifier keeps can't be read")
+def unreadable(google: Google) -> None:
+    google.storage.posted = b"[]"
+
+
+@given(parsers.parse('"{rule}" of "{subject}" began {began:d} days ago and ended {ended:d} days ago'))
+def long_ago(warehouse: Warehouse, rule: str, subject: str, began: int, ended: int) -> None:
+    start = {"rule_id": rule, "subject": subject, "severity": "warning", "evidence": {},
+             "started_at": (NOW - timedelta(days=began)).replace(tzinfo=None).isoformat()}
+    warehouse.signals([start, {**start, "ended_at": (NOW - timedelta(days=ended)).replace(tzinfo=None).isoformat()}])
+
+
 @given("storage doesn't answer")
 def storage_down(world: World) -> None:
     world.down.add("storage")
@@ -299,6 +325,16 @@ def first_signal(ctx, datatable) -> None:
     signal = ctx.outcome.value["services"][0]["signals"][0]
     shown = {k: "" if v is None else str(v).lower() if isinstance(v, bool) else v for k, v in signal.items()}
     assert [[field, shown[field]] for field, _ in datatable[1:]] == datatable[1:]
+
+
+@then("Slack was told:")
+def told_slack(ctx, datatable) -> None:
+    def said(one: dict | None) -> str:
+        return "" if one is None else one["at"][11:16] if one["state"] == "told" else one["state"]
+
+    found = ctx.outcome.value
+    assert [[s["rule"], said(s["slack"]["began"]), said(s["slack"]["ended"])] for s in found["open"] + found["ended"]
+            ] == datatable[1:]
 
 
 @then("its first signal says what the rule's file does")

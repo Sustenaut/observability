@@ -141,11 +141,13 @@ class Runs:
 
 
 class Storage:
-    """The signals tenant: a buffer's put, get and list. The observability tenant is `runs`."""
+    """The signals tenant: a buffer's put, get and list. The observability tenant is `runs`,
+    and `posted` what the notifier's head of that name holds, None before it has one."""
 
     def __init__(self) -> None:
         self.files: dict[str, bytes] = {}
         self.runs = Runs()
+        self.posted: bytes | None = None
         self.refuse_writes = self.refuse_lists = False
         self.vanish: set[str] = set()
 
@@ -153,6 +155,9 @@ class Storage:
         assert request.headers["Authorization"] == "Bearer storage-token"
         if request.url.startswith(f"{STORAGE}/observability/"):
             return self.runs.send(request, request.url.removeprefix(f"{STORAGE}/observability/"))
+        if request.url.startswith(f"{STORAGE}/notifier/"):
+            assert (request.method, request.url) == ("GET", f"{STORAGE}/notifier/head/posted"), request.url
+            return Response(200, self.posted, etag='"posted"') if self.posted else Response(404, b"{}")
         path = request.url.removeprefix(f"{STORAGE}/signals/")
         if path.startswith("list?"):
             if self.refuse_lists:

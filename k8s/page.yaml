@@ -1,6 +1,6 @@
 # The trends page and what the console's Health pages ask for (observability.page.main:app),
-# in its own pod. It can only read: BigQuery as the reader, and storage's tenants signals and
-# observability as k8s:observability/page. Nothing reaches it but oauth2-proxy (oauth2-proxy.yaml):
+# in its own pod. It can only read: BigQuery as the reader, and storage's tenants signals,
+# observability and notifier as k8s:observability/page. Nothing reaches it but oauth2-proxy (oauth2-proxy.yaml):
 # admin/network-policy.yaml lets in only the proxy's pods, and the ingress routes only
 # to the proxy. Its settings are the evaluator's, the ConfigMap evaluator-settings.
 apiVersion: v1
