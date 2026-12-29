@@ -404,15 +404,15 @@ Feature: What the console's Health pages are told
       When the console asks for "/console/health/slas"
       Then the answer is 200
       And the SLAs are:
-        | name        | repository   | uptime    | senders                    | outages |
-        | annex       |              |           |                            | unknown |
-        | example     | acme/example | tight 600 | app tight 120, web tight 120 |       |
-        | example-two |              |           |                            | unknown |
-        | house       |              |           | nuc tight 120              | unknown |
-        | recipes     |              | tight 600 | cook tight 120             |         |
-        | releases    | acme/board   | tight 600 |                            |         |
-        | shop        |              | tight 600 |                            |         |
-        | watcher     | acme/watcher |           |                            | unknown |
+        | name        | repository   | uptime    | back within | senders                    | outages |
+        | annex       |              |           |             |                            | unknown |
+        | example     | acme/example | tight 600 | 1200        | app tight 120, web tight 120 |       |
+        | example-two |              |           |             |                            | unknown |
+        | house       |              |           |             | nuc tight 120              | unknown |
+        | recipes     |              | tight 600 | 1200        | cook tight 120             |         |
+        | releases    | acme/board   | tight 600 | 1200        |                            |         |
+        | shop        |              | tight 600 |             |                            |         |
+        | watcher     | acme/watcher |           |             |                            | unknown |
 
     Scenario: Each outage once, with how long it lasted, the newest first
       Given Cloud Monitoring sent these notifications:
@@ -467,6 +467,45 @@ Feature: What the console's Health pages are told
         | started              | ended                | seconds |
         | 2026-11-01T10:20:00Z |                      | 600     |
         | 2026-10-02T10:00:00Z | 2026-10-02T10:31:00Z | 60      |
+
+    Scenario: Each outage against the 20 minutes the service is expected back in, 10 of them to notice
+      Given Cloud Monitoring sent these notifications:
+        | incident | service | kind   | state  | started          | ended            | sent             |
+        | a        | example | uptime | closed | 2026-10-20T10:00 | 2026-10-20T10:10 | 2026-10-20T10:11 |
+        | b        | example | uptime | closed | 2026-10-21T10:00 | 2026-10-21T10:11 | 2026-10-21T10:12 |
+        | c        | example | uptime | closed | 2026-10-22T10:00 | 2026-10-22T10:20 | 2026-10-22T10:21 |
+        | d        | example | uptime | closed | 2026-10-23T10:00 | 2026-10-23T10:21 | 2026-10-23T10:22 |
+        | e        | example | uptime | open   | 2026-10-24T10:00 |                  | 2026-10-24T10:01 |
+        | f        | example | uptime | open   | 2026-11-01T10:20 |                  | 2026-11-01T10:21 |
+      When the console asks for "/console/health/slas"
+      Then the outages of "example" are:
+        | started              | seconds | back    |
+        | 2026-11-01T10:20:00Z | 600     | unknown |
+        | 2026-10-24T10:00:00Z |         | unknown |
+        | 2026-10-23T10:00:00Z | 1260    | missed  |
+        | 2026-10-22T10:00:00Z | 1200    | unknown |
+        | 2026-10-21T10:00:00Z | 660     | unknown |
+        | 2026-10-20T10:00:00Z | 600     | met     |
+
+    Scenario: One that lasts past the time is missed already, and one that began before the 30 days counts whole
+      Given Cloud Monitoring sent these notifications:
+        | incident | service | kind   | state  | started          | ended            | sent             |
+        | a        | example | uptime | closed | 2026-10-02T10:00 | 2026-10-02T10:31 | 2026-10-02T10:32 |
+        | b        | example | uptime | open   | 2026-11-01T10:09 |                  | 2026-11-01T10:10 |
+      When the console asks for "/console/health/slas"
+      Then the outages of "example" are:
+        | started              | seconds | back    |
+        | 2026-11-01T10:09:00Z | 1260    | missed  |
+        | 2026-10-02T10:00:00Z | 60      | missed  |
+
+    Scenario: A service nobody said a time for is held against none
+      Given Cloud Monitoring sent these notifications:
+        | incident | service | kind   | state  | started          | ended            | sent             |
+        | a        | shop    | uptime | closed | 2026-10-20T10:00 | 2026-10-20T10:40 | 2026-10-20T10:41 |
+      When the console asks for "/console/health/slas"
+      Then the outages of "shop" are:
+        | started              | seconds | back    |
+        | 2026-10-20T10:00:00Z | 2400    |         |
 
     Scenario: Whether each site answers now, by its address and not the probe's name for it
       Given the uptime probe recorded:

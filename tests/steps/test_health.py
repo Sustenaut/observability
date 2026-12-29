@@ -113,7 +113,8 @@ def the_services(world: World, datatable) -> None:
     for row in (dict(zip(head, r)) for r in rows):
         world.services[row["service"]] = {
             "repository": row["repository"] or None, "project": row["project"], "kind": row["kind"],
-            "uptime": {"tier": "tight", "seconds": 600, "address": row["address"]} if row["address"] else None,
+            "uptime": {"tier": "tight", "seconds": 600, "address": row["address"],
+                       **({} if row["service"] == "shop" else {"recovery_seconds": 1200})} if row["address"] else None,
             "senders": {s: {"tier": "tight", "seconds": 120} for s in row["senders"].split(", ") if s}}
 
 
@@ -365,7 +366,7 @@ def the_slas(ctx, datatable) -> None:
         return f"{promise['tier']} {promise['seconds']}" if promise else ""
 
     head, *rows = datatable
-    found = [{**s, "uptime": said(s["uptime"]), "senders": ", ".join(f"{x['name']} {said(x)}" for x in s["senders"]),
+    found = [{**s, "back within": str((s["uptime"] or {}).get("recovery") or ""), "uptime": said(s["uptime"]), "senders": ", ".join(f"{x['name']} {said(x)}" for x in s["senders"]),
               "outages": "unknown" if s["outages"] is None else ""} for s in ctx.outcome.value["services"]]
     assert [[s[h] for h in head] for s in found] == rows
 
