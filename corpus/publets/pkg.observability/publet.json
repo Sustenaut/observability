@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.14.2 is released as v0.14.2 from commit deb9ad85e41ec7bf59da19c2b58d93a941185524.",
+      "content": "observability 0.14.3 is released as v0.14.3 from commit 7d3173f33bc63b59870686a327aeed27a8b0f7dd.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.14.2",
+            "0.14.3",
             "",
             "",
-            "v0.14.2",
-            "deb9ad85e41ec7bf59da19c2b58d93a941185524"
+            "v0.14.3",
+            "7d3173f33bc63b59870686a327aeed27a8b0f7dd"
           ]
         ]
       },
-      "scope": "the published release v0.14.2 of observability",
+      "scope": "the published release v0.14.3 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "deb9ad85e41ec7bf59da19c2b58d93a941185524"
+          "revision": "7d3173f33bc63b59870686a327aeed27a8b0f7dd"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.14.2 was released on 2026-12-29 from commit deb9ad85e41ec7bf59da19c2b58d93a941185524 with these changes.",
+      "content": "observability 0.14.3 was released on 2026-12-29 from commit 7d3173f33bc63b59870686a327aeed27a8b0f7dd with these changes.",
       "data": {
         "columns": [
           {
@@ -58,24 +58,24 @@
         "rows": [
           [
             "added",
-            "The page's pod answers the console at `/console/health/slas`: how soon each service's failure is noticed, whether its site answered the uptime probe lately, and its recorded outages of the last 30 days"
+            "What the console is told of a signal says whether Slack was told of its start and its end, from what the notifier keeps, and whether Cloud Monitoring pages a phone for it"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.14.2 of observability",
+      "scope": "the published release v0.14.3 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "deb9ad85e41ec7bf59da19c2b58d93a941185524"
+          "revision": "7d3173f33bc63b59870686a327aeed27a8b0f7dd"
         }
       ]
     },
     "security": {
       "class": "archival",
-      "content": "observability 0.14.2 passed these security checks before release on 2026-12-29.",
+      "content": "observability 0.14.3 passed these security checks before release on 2026-12-29.",
       "data": {
         "columns": [
           {
@@ -107,39 +107,39 @@
             "approval",
             "",
             "",
-            "https://github.com/Sustenaut/release-controlplane/actions/runs/52465822656"
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/52498436619"
           ],
           [
             "approval",
             "approved_plan",
             "",
             "",
-            "e01f50a70fe50d85b82e0edeff6ed713265c870529ab4cdb2649de37e490f6db"
+            "1749c45e3a530ce1ab7739b58808e30be45885a12574c080054f943d4090ee62"
           ],
           [
             "approval",
             "approved_sha",
             "",
             "",
-            "deb9ad85e41ec7bf59da19c2b58d93a941185524"
+            "7d3173f33bc63b59870686a327aeed27a8b0f7dd"
           ],
           [
             "approval",
             "cut_sha",
             "",
             "",
-            "deb9ad85e41ec7bf59da19c2b58d93a941185524"
+            "7d3173f33bc63b59870686a327aeed27a8b0f7dd"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.14.2 of observability",
+      "scope": "the published release v0.14.3 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "deb9ad85e41ec7bf59da19c2b58d93a941185524"
+          "revision": "7d3173f33bc63b59870686a327aeed27a8b0f7dd"
         }
       ]
     }
