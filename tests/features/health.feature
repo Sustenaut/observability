@@ -380,6 +380,22 @@ Feature: What the console's Health pages are told
         | started              | ended                | seconds |
         | 2026-10-20T10:00:00Z | 2026-10-20T10:40:00Z | 2400    |
 
+    Scenario: One whose end was never said hides none after it, and is given no length
+      Given Cloud Monitoring sent these notifications:
+        | incident | service | kind   | state  | started          | ended            | sent             |
+        | x        | example | uptime | open   | 2026-09-20T10:00 |                  | 2026-09-20T10:01 |
+        | y        | example | uptime | open   | 2026-10-01T10:00 |                  | 2026-10-01T10:01 |
+        | a        | example | uptime | open   | 2026-10-05T10:00 |                  | 2026-10-05T10:01 |
+        | b        | example | uptime | closed | 2026-10-20T10:00 | 2026-10-20T10:10 | 2026-10-20T10:11 |
+        | c        | example | uptime | closed | 2026-10-25T10:00 | 2026-10-25T10:05 | 2026-10-25T10:06 |
+      When the console asks for "/console/health/slas"
+      Then the outages of "example" are:
+        | started              | ended                | seconds |
+        | 2026-10-25T10:00:00Z | 2026-10-25T10:05:00Z | 300     |
+        | 2026-10-20T10:00:00Z | 2026-10-20T10:10:00Z | 600     |
+        | 2026-10-05T10:00:00Z |                      |         |
+        | 2026-10-01T10:00:00Z |                      |         |
+
     Scenario: One that lasts counts until now, and only the 30 days count
       Given Cloud Monitoring sent these notifications:
         | incident | service | kind   | state  | started          | ended            | sent             |

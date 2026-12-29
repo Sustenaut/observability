@@ -5,7 +5,8 @@ answers now, and its outages of the last 30 days.
     slas.all()                               # GET /console/health/slas
 
 An outage is what Cloud Monitoring recorded as an incident of a site's uptime check. Incidents of
-one service that overlap are one outage. It begins when Cloud Monitoring says so, which is after
+one service that overlap are one outage. A service has one such incident at a time, so one still
+open when the next begins has ended, and only the word of it is missing: its `seconds` are null. It begins when Cloud Monitoring says so, which is after
 the site stopped answering, so these are the recorded outages and not a measured uptime. When
 BigQuery doesn't answer, `unanswered` says so and no service has any: none is then unknown, and
 never "none".
@@ -14,7 +15,7 @@ never "none".
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -44,7 +45,8 @@ FROM {{fact:uptime_probes}}
 @dataclass(frozen=True)
 class Outage:
     started: datetime
-    ended: datetime | None = None  # None while it lasts
+    ended: datetime | None = None  # None while it lasts, or when nobody said that it ended
+    by: datetime | None = None  # in the last case, when it had ended at the latest
 
 
 @dataclass(frozen=True)
@@ -67,9 +69,12 @@ def outages(rows: list[dict[str, Any]]) -> dict[str, list[Outage]]:
     for row in sorted(newest.values(), key=lambda r: utc(r["started_at"])):
         ended = utc(row["ended_at"] or row["publish_time"]) if row["state"] == "closed" else None
         its, one = found.setdefault(row["service"], []), Outage(utc(row["started_at"]), ended)
-        if its and (its[-1].ended is None or one.started <= its[-1].ended):
-            last = its.pop()
-            one = Outage(last.started, max(last.ended, ended) if last.ended and ended else None)
+        last = its[-1] if its else None
+        if last and last.ended is None:
+            its[-1] = replace(last, by=one.started)
+        elif last and last.ended and one.started <= last.ended:
+            its.pop()
+            one = Outage(last.started, max(last.ended, ended) if ended else None)
         its.append(one)
     return {service: its[::-1] for service, its in found.items()}
 
@@ -111,7 +116,7 @@ class Slas:
 
     def _one(self, service: Service, recorded: Recorded, probe: dict[str, Any] | None) -> dict[str, Any]:
         since = recorded.at - timedelta(days=DAYS)
-        its = [o for o in recorded.outages.get(service.name, []) if o.ended is None or o.ended > since]
+        its = [o for o in recorded.outages.get(service.name, []) if (o.ended or o.by or recorded.at) > since]
         known = service.uptime is not None and not recorded.unanswered
         return {"name": service.name, "repository": service.repository, "address": service.address,
                 "uptime": _promised(service.uptime),
@@ -130,6 +135,8 @@ def _answer(row: dict[str, Any]) -> dict[str, Any]:
     return {"at": iso(utc(row["probed_at"])), "up": row["up"], "detail": row["detail"]}
 
 
-def _seconds(outage: Outage, since: datetime, now: datetime) -> int:
-    """How much of it lies in the days shown."""
+def _seconds(outage: Outage, since: datetime, now: datetime) -> int | None:
+    """How much of it lies in the days shown; None when nobody said that it ended."""
+    if outage.by:
+        return None
     return round(((outage.ended or now) - max(outage.started, since)).total_seconds())
