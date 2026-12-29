@@ -1,5 +1,5 @@
-"""What the console's SLA page shows: how soon each service's failure is noticed, whether it
-answers now, and its outages of the last 30 days.
+"""What the console's SLA page shows: how soon each service is expected back and how soon its
+failure is noticed, whether it answers now, and its outages of the last 30 days.
 
     slas = Slas(query, services, clock)
     slas.all()                               # GET /console/health/slas
@@ -10,6 +10,11 @@ open when the next begins has ended, and only the word of it is missing: its `se
 the site stopped answering, so these are the recorded outages and not a measured uptime. When
 BigQuery doesn't answer, `unanswered` says so and no service has any: none is then unknown, and
 never "none".
+
+An outage is held against the time the service is expected back in (`back`). It began before
+Cloud Monitoring said so, by at most the time to notice it, so it lasted at least what was
+recorded and at most that much more: it `met` the time when even the most is within it,
+`missed` it when what was recorded alone is past it, and is `unknown` in between.
 """
 
 from __future__ import annotations
@@ -119,11 +124,13 @@ class Slas:
         its = [o for o in recorded.outages.get(service.name, []) if (o.ended or o.by or recorded.at) > since]
         known = service.uptime is not None and not recorded.unanswered
         return {"name": service.name, "repository": service.repository, "address": service.address,
-                "uptime": _promised(service.uptime),
+                "uptime": {**(_promised(service.uptime) or {}), "recovery": service.uptime.recovery}
+                if service.uptime else None,
                 "senders": [{"name": name, **(_promised(its) or {})} for name, its in sorted(service.senders.items())],
                 "answer": _answer(probe) if probe else None,
                 "outages": [{"started": iso(o.started), "ended": iso(o.ended) if o.ended else None,
-                             "seconds": _seconds(o, since, recorded.at)} for o in its] if known else None}
+                             "seconds": _seconds(o, since, recorded.at),
+                             "back": _back(o, service.uptime, recorded.at)} for o in its] if known else None}
 
 
 def _promised(promise: Promise | None) -> dict[str, Any] | None:
@@ -133,6 +140,18 @@ def _promised(promise: Promise | None) -> dict[str, Any] | None:
 def _answer(row: dict[str, Any]) -> dict[str, Any]:
     """What the probe got last: `up`, and in its words what came back."""
     return {"at": iso(utc(row["probed_at"])), "up": row["up"], "detail": row["detail"]}
+
+
+def _back(outage: Outage, promise: Promise | None, now: datetime) -> str | None:
+    """Whether the service was back in time, of the whole outage and not only of the days shown."""
+    if promise is None or promise.recovery is None or promise.seconds is None:
+        return None
+    if outage.by:
+        return "unknown"
+    lasted = ((outage.ended or now) - outage.started).total_seconds()
+    if lasted > promise.recovery:
+        return "missed"
+    return "met" if outage.ended and lasted + promise.seconds <= promise.recovery else "unknown"
 
 
 def _seconds(outage: Outage, since: datetime, now: datetime) -> int | None:

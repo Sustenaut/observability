@@ -5,7 +5,8 @@ The services are configuration: OBSERVABILITY_SERVICES, JSON that pubfleet deriv
 owner's SLA block:
 
     {"example": {"repository": "owner/example", "project": "example", "kind": "service",
-                 "uptime": {"tier": "tight", "seconds": 600, "address": "https://example.test/healthz"},
+                 "uptime": {"tier": "tight", "seconds": 600, "recovery_seconds": 1200,
+                            "address": "https://example.test/healthz"},
                  "senders": {"app": {"tier": "tight", "seconds": 120}}}}
 
 A rule's `about` says how its subjects are written (observability.rules.ABOUT), and `place`
@@ -24,10 +25,12 @@ VARIABLE = "OBSERVABILITY_SERVICES"
 
 @dataclass(frozen=True)
 class Promise:
-    """How soon a failure is noticed: what a tier asks for, and nothing of how often one happens."""
+    """How soon a failure is noticed and, of a site, how soon it is expected back: what a tier
+    asks for, and nothing of how often one happens."""
 
     tier: str
     seconds: float | None  # None for a sender whose silence nobody watches
+    recovery: float | None = None  # None for a sender, and until pubfleet says it
 
 
 @dataclass(frozen=True)
@@ -66,7 +69,7 @@ def parse(text: str) -> dict[str, Service]:
 
 
 def _promise(given: dict[str, Any]) -> Promise:
-    return Promise(given["tier"], given["seconds"])
+    return Promise(given["tier"], given["seconds"], given.get("recovery_seconds"))
 
 
 def place(about: str, subject: str, evidence: dict[str, Any], services: dict[str, Service], named: str = "") -> Place:
