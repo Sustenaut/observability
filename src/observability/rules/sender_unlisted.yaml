@@ -1,6 +1,7 @@
 id: sender_unlisted
 version: 1
 severity: warning
+title: "{sender_prefix} is watched by no SLA"
 summary: A sender writes the call log, but OBSERVABILITY_SENDERS does not name it, so no SLA watches it.
 about: sender
 restore: "Add the sender to the service's SLA, or stop it if it shouldn't run."

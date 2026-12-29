@@ -1,8 +1,10 @@
 id: node_probe_silent
 version: 1
 severity: critical
+title: "The node probe is silent"
 summary: The node probe has recorded nothing for more than its silent_minutes (15 by default), so no node's health is known.
 about: watching
+service: observability
 restore: "Check the needs of observability first, whose node probe this is. If they are all ready, deploy it again."
 # One subject, node-probe: it reads every node every five minutes, so fifteen minutes
 # is three passes missed. Its own heartbeat pages first; with it, every node's beat

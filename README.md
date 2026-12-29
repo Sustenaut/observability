@@ -215,9 +215,11 @@ not on every run.
 
 A rule is one YAML file under `src/observability/rules/`: its `id`,
 `version`, `severity` (`critical`, `warning` or `info`), a one-line
-`summary`, `about` (what its subjects are: a `sender`, a `site`, a `node`; the loader lists
+`title` (what is wrong in a few words, naming `{subject}` or a column of its query), `summary`,
+`about` (what its subjects are: a `sender`, a `site`, a `node`; the loader lists
 them), `restore` (in words, what brings its subject back), `lookback_minutes`, and a BigQuery
-`query` over the facts. `about` and `restore` are for whoever reads a signal, and changing
+`query` over the facts. One about a `fleet` run or the `watching` also names the `service` whose
+work it is. `title`, `about` and `restore` are for whoever reads a signal, and changing
 one is no new version. The query returns one row per subject in breach now; `subject` names it, and
 every other column is the signal's evidence. It reads `{{fact:<id>}}` (every
 dataset's rows, from its lookback on), and may use `{{now}}`,
@@ -527,6 +529,32 @@ page reads the same tables as the trends page, with the same key: the reader alr
 The page is read-only. Later it is where rules are configured: an edit there will open a
 pull request here, so rules and their routes stay versioned files.
 
+## What the console asks
+
+The console's Health pages (Sustenaut/console) are drawn from three paths, which only read:
+
+| Path | What it answers |
+|---|---|
+| `GET /console/health` | what is wrong now: one entry in `services` for each service with a signal open, the worst first, `watching` for what is wrong with the watching itself, and `ended` for the last day |
+| `GET /console/health/services/NAME` | one service: its signals `open`, and those `ended` in the last 30 days |
+| `GET /console/health/chart?rule=&started=&subject=` | the rule's trend around one signal; `started` is the signal's `key` |
+
+- **Whether it can be known.** `sure` is true only while the rules ran in the last ten minutes, every
+  one worked, no signal about the watching itself is open, and BigQuery and storage both
+  answered. Without it an empty list doesn't mean that nothing is wrong; `ran`, `failed` and
+  `unanswered` say why.
+- **Which service.** A rule's `about` says how its subjects are written, and
+  `observability.services` finds the service among `OBSERVABILITY_SERVICES`, which pubfleet
+  derives from release-state's SLA block: a site by its address, a sender by its project, a need
+  by its repository. A rule about a fleet run or the watching names the service in its file. What
+  can't be placed keeps its own name.
+- **How fresh.** The signals waiting in storage's inbox count at once. One read serves everyone for
+  a minute (ten seconds when a part didn't answer), so BigQuery is asked once a minute at most.
+- **Who may ask.** The console's server sends the token of the person looking, traded for this
+  service alone, and `integrations.team_realm` checks it: the issuer, audience and client in
+  `k8s/page.yaml`, and the role `observability`. The proxy lets these paths through unsigned, and no
+  `X-Forwarded-*` header is read on them.
+
 ## Deploying
 
 The evaluator runs on the shared k3s server, in namespace `observability`, as the
@@ -539,7 +567,8 @@ for storage and no Kubernetes API token.
 `evaluator-requirements.lock`) on each merge to main and applies `k8s/` with pubrules's
 `k8s-deploy.yml`, once `DEPLOY_OBSERVABILITY` is `on`. Its settings are the
 repository variables `OBSERVABILITY_DATASETS` (the call log datasets, comma-separated),
-`OBSERVABILITY_SENDERS` and `OBSERVABILITY_THRESHOLDS` (YAML or JSON, above), which
+`OBSERVABILITY_SENDERS` and `OBSERVABILITY_THRESHOLDS` (YAML or JSON, above) and
+`OBSERVABILITY_SERVICES` (JSON, for the console's paths), which
 become the ConfigMap `evaluator-settings`. They aren't secrets, so they aren't in Bitwarden: `pubrules.json`'s
 `variables` block names them, and the owner's state repository keeps their values and
 sets them (`pubfleet variables --apply`, which then runs the deploy). By hand:
@@ -591,8 +620,9 @@ Some needs it only checks, and says what a person does:
   write (`k8s:observability/evaluator`), and integrations' `INGEST_SIGNALS`, whose
   `tenant` is `signals`, so the ingest pod loads what the evaluator writes. When one is
   missing, the fix is the entry to add, in storage, or in the owner's state file.
-- **The `observability` tenant** there, which lets the evaluator write whether the rules ran.
-- **The variables** `OBSERVABILITY_DATASETS`, `OBSERVABILITY_SENDERS` and
+- **The `observability` tenant** there, which lets the evaluator write whether the rules ran. The
+  page's pod (`k8s:observability/page`) reads both.
+- **The variables** `OBSERVABILITY_DATASETS`, `OBSERVABILITY_SENDERS`, `OBSERVABILITY_SERVICES` and
   `OBSERVABILITY_THRESHOLDS`, which must be set: the walk counts an empty variable as
   missing, so with no overrides `OBSERVABILITY_THRESHOLDS` is `{"version": 2, "rules": {}}`.
 - **storage itself** (`upstream`) and the site's DNS record, from shared-infra's zone.

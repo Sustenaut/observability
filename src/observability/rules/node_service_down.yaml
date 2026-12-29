@@ -1,6 +1,7 @@
 id: node_service_down
 version: 1
 severity: critical
+title: "{name} on {node} does not answer"
 summary: A local HTTP check on a watched node (such as Immich's ping) failing in the node probe's latest failed_runs passes (2 by default).
 about: node
 restore: "No job here reaches a node: someone restarts the service on it."

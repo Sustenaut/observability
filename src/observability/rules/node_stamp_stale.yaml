@@ -1,6 +1,7 @@
 id: node_stamp_stale
 version: 1
 severity: critical
+title: "{name} on {node} stopped succeeding"
 summary: A stamp file on a watched node (a backup's, a prune's, the link healer's) older than its limit in the node probe's latest pass.
 about: node
 restore: "No job here reaches a node: someone reads why the job that writes the stamp stopped, and then runs it."

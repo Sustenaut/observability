@@ -1,8 +1,10 @@
 id: inbox_stale
 version: 2
 severity: warning
+title: "Files wait too long in the inbox of {subject}"
 summary: A file has waited more than 10 minutes in a project's inbox, by the newest sweep.
 about: watching
+service: integrations
 restore: "Check the needs of integrations first, whose ingest pod empties the inbox. If they are all ready, deploy it again."
 # Version 2 reads the newest of the ingest pod's reports that listed the inbox (a
 # sweep's: a pass on the files storage told of lists nothing, and leaves

@@ -1,6 +1,7 @@
 id: sla_incident_warning
 version: 1
 severity: warning
+title: "Cloud Monitoring warns about it"
 summary: Cloud Monitoring has an SLA incident of less than critical severity open, until it closes.
 about: incident
 restore: "Check its needs first. If they are all ready, deploy it again."

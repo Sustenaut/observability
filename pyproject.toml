@@ -15,11 +15,12 @@ dependencies = []
 
 [project.optional-dependencies]
 # The rules and the evaluator: rules are YAML, and BigQuery and storage are called
-# through the integrations library's Caller (github-app signs Google's token;
-# storage-sink brings fastavro, for the signal files).
+# through the integrations library's Caller (github-app signs Google's
+# token, team-realm checks the console's, and storage-sink brings fastavro, for the
+# signal files).
 evaluator = [
   "pyyaml",
-  "pubint[github-app,storage-sink] @ https://github.com/Sustenaut/integrations/releases/download/v0.29.2/pubint-0.29.2-py3-none-any.whl#sha256=185f5f764e996934c322f240362ddf019a1262208bff5a1654236e5851e77498",
+  "pubint[github-app,storage-sink,team-realm] @ https://github.com/Sustenaut/integrations/releases/download/v0.29.3/pubint-0.29.3-py3-none-any.whl#sha256=23c185332b853976495db7c3e3b968ea871a51c183c8b180584c6ea801fb4ee3",
 ]
 # The trends page, served behind the team sign-in: a web app over the evaluator's reads.
 page = ["fastapi", "uvicorn"]

@@ -95,7 +95,8 @@
       "paths": [
         ".github/workflows/deploy.yml",
         "src/observability/store.py",
-        "src/observability/cli.py"
+        "src/observability/cli.py",
+        "src/observability/page/main.py"
       ],
       "mode": "required"
     },

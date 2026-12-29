@@ -1,6 +1,7 @@
 id: plugin_errors
 version: 1
 severity: warning
+title: "Calls from {app} to {plugin} fail"
 summary: More than 5% of an app's calls to a plugin failed over the last 30 minutes, out of at least 20.
 about: sender
 restore: "The service it calls may be down, and then this ends by itself. If only this app fails, check its needs: a key may have run out."

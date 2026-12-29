@@ -1,6 +1,7 @@
 id: sla_incident
 version: 1
 severity: critical
+title: "Cloud Monitoring reports it down or silent"
 summary: Cloud Monitoring has a critical SLA incident open, a site down or a sender silent, until it closes.
 about: incident
 restore: "Check its needs first. If they are all ready, deploy it again."

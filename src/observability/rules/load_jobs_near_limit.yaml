@@ -1,8 +1,10 @@
 id: load_jobs_near_limit
 version: 1
 severity: warning
+title: "BigQuery loads for {subject} are near the day's limit"
 summary: The ingest pod has used more than 1,200 of its 1,400 load jobs a table today.
 about: watching
+service: integrations
 restore: "It ends by itself when BigQuery's day does. If it comes back, let the senders write less often."
 lookback_minutes: 10
 query: |

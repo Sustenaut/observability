@@ -1,6 +1,7 @@
 id: node_disk_high
 version: 1
 severity: warning
+title: "{name} on {node} is filling up"
 summary: A mount on a watched node at or above used_percent full (85 by default) in the node probe's latest pass.
 about: node
 restore: "No job here reaches a node: someone frees space on the mount."

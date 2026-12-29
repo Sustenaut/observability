@@ -185,3 +185,16 @@ def no_column(ctx, name: str) -> None:
 @then(parsers.parse('no value of its rows is "{text}"'))
 def no_value(ctx, text: str) -> None:
     assert all(text not in map(str, row.values()) for row in ctx.rows), ctx.rows
+
+
+@when("the rules' titles are held against their columns")
+def titles(ctx, warehouse: Warehouse) -> None:
+    def missing() -> list[str]:
+        out = []
+        for rule in rules.load().values():
+            columns = {name for name, _ in warehouse.typed(rule.sql([Dataset("calls_example")], [], moment("10:30")))[0]}
+            columns |= set(rules.within(rule.about, "acme/thing/more"))
+            out += [f"{rule.id}: {c}" for c in rules.TITLED.findall(rule.title) if c not in columns]
+        return out
+
+    ctx.attempt(lambda: "\n".join(missing()) or "every one is there")

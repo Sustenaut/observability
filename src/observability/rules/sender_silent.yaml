@@ -1,6 +1,7 @@
 id: sender_silent
 version: 3
 severity: critical
+title: "{sender_prefix} is silent"
 summary: An expected sender has sent no report for longer than its tier's silent_minutes.
 about: sender
 restore: "Check its needs first. If they are all ready, deploy it again."

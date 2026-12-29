@@ -1,8 +1,10 @@
 id: ingest_silent
 version: 3
 severity: critical
+title: "The ingest pod is silent"
 summary: The ingest pod has reported nothing for one or more projects for longer than the project's window and its margin_minutes (5 by default).
 about: watching
+service: integrations
 restore: "Check the needs of integrations first, whose ingest pod this is. If they are all ready, deploy it again."
 # One subject, ingest, however many projects are silent: the pod is one, and one
 # that stops stops for every project at once, so one signal says it. Version 2 made

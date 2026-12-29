@@ -1,6 +1,7 @@
 id: uptime_down
 version: 1
 severity: critical
+title: "The site is down"
 summary: A site whose latest failed_runs uptime probes (2 by default) all failed, each run trying it twice.
 about: site
 restore: "Check its needs first. If they are all ready, deploy it again. If it began with a deploy, deploy the released version before it."

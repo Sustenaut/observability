@@ -1,6 +1,7 @@
 id: node_unreadable
 version: 1
 severity: warning
+title: "The health of {node} can't be read"
 summary: A watched node that is online but whose Netdata the node probe couldn't read in its latest failed_runs passes (2 by default).
 about: node
 restore: "No job here reaches a node: someone restarts Netdata on it."
