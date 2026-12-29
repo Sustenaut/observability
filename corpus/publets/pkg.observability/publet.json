@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.13.0 is released as v0.13.0 from commit 869e43b66d71a5866f9312e5a7c918219d1d09a6.",
+      "content": "observability 0.14.0 is released as v0.14.0 from commit 6feed92cdef30b8cc82ea00d4ac3175ba9826e48.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.13.0",
+            "0.14.0",
             "",
             "",
-            "v0.13.0",
-            "869e43b66d71a5866f9312e5a7c918219d1d09a6"
+            "v0.14.0",
+            "6feed92cdef30b8cc82ea00d4ac3175ba9826e48"
           ]
         ]
       },
-      "scope": "the published release v0.13.0 of observability",
+      "scope": "the published release v0.14.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "869e43b66d71a5866f9312e5a7c918219d1d09a6"
+          "revision": "6feed92cdef30b8cc82ea00d4ac3175ba9826e48"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.13.0 was released on 2026-12-28 from commit 869e43b66d71a5866f9312e5a7c918219d1d09a6 with these changes.",
+      "content": "observability 0.14.0 was released on 2026-12-29 from commit 6feed92cdef30b8cc82ea00d4ac3175ba9826e48 with these changes.",
       "data": {
         "columns": [
           {
@@ -57,6 +57,10 @@
         ],
         "rows": [
           [
+            "added",
+            "The evaluator says when the rules last ran and which could not, in storage's tenant `observability` (head `evaluated`), and a rule that goes on failing is a signal, `rule_failing`. Each rule file says what its subjects are (`about`) and what brings one back (`restore`)"
+          ],
+          [
             "changed",
             "Move to the latest pub* releases"
           ]
@@ -65,17 +69,17 @@
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.13.0 of observability",
+      "scope": "the published release v0.14.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "869e43b66d71a5866f9312e5a7c918219d1d09a6"
+          "revision": "6feed92cdef30b8cc82ea00d4ac3175ba9826e48"
         }
       ]
     },
     "security": {
       "class": "archival",
-      "content": "observability 0.13.0 passed these security checks before release on 2026-12-28.",
+      "content": "observability 0.14.0 passed these security checks before release on 2026-12-29.",
       "data": {
         "columns": [
           {
@@ -107,44 +111,44 @@
             "approval",
             "",
             "",
-            "https://github.com/Sustenaut/release-controlplane/actions/runs/52392469775"
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/52443133826"
           ],
           [
             "approval",
             "approved_plan",
             "",
             "",
-            "72e849b2c7d59d4647a5582c2e361d6c1d1418b2a770fe3951930667e75746f6"
+            "816feae4844e0975a10a43929d99515eef714181760fd526fb2e77afdc4b24d5"
           ],
           [
             "approval",
             "approved_sha",
             "",
             "",
-            "869e43b66d71a5866f9312e5a7c918219d1d09a6"
+            "6feed92cdef30b8cc82ea00d4ac3175ba9826e48"
           ],
           [
             "approval",
             "cut_sha",
             "",
             "",
-            "869e43b66d71a5866f9312e5a7c918219d1d09a6"
+            "6feed92cdef30b8cc82ea00d4ac3175ba9826e48"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.13.0 of observability",
+      "scope": "the published release v0.14.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "869e43b66d71a5866f9312e5a7c918219d1d09a6"
+          "revision": "6feed92cdef30b8cc82ea00d4ac3175ba9826e48"
         }
       ]
     }
   },
-  "created": "2026-12-28T00:00:00Z",
+  "created": "2026-12-29T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",

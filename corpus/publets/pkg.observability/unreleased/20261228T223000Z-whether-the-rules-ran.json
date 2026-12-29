@@ -1,4 +1,0 @@
-{
-  "category": "added",
-  "change": "The evaluator says when the rules last ran and which could not, in storage's tenant `observability` (head `evaluated`), and a rule that goes on failing is a signal, `rule_failing`. Each rule file says what its subjects are (`about`) and what brings one back (`restore`)"
-}
