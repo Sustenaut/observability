@@ -378,6 +378,7 @@ Feature: Rules over the facts
       | plugin_errors        |
       | cold_start_share     |
       | need_drift           |
+      | drill_due            |
       | fleet_run_silent     |
       | fleet_run_unstarted  |
       | pubrules_drift         |
@@ -419,6 +420,25 @@ Feature: Rules over the facts
       | Sustenaut/auth/auth/github.secret:KEY          | drift   | 10:00    |          | https://convergence.sustenaut.eu/services/Sustenaut/auth     |
       | Sustenaut/auth/auth/upstream:storage           | blocked | 10:00    | 09:30    | https://convergence.sustenaut.eu/services/Sustenaut/auth     |
       | Sustenaut/notifier/notifier/k8s.secret:slack   | missing | 10:00    | 09:00    | https://convergence.sustenaut.eu/services/Sustenaut/notifier |
+
+  Scenario Outline: A backup whose drill failed or is late is told as that, not as a need to heal: <rule>
+    Given the convergence engine's walks found
+      | walk  | repository          | need             | type     | state |
+      | 09:00 | Sustenaut/auth      | drill:postgres   | pg.drill | ready |
+      | 09:30 | Sustenaut/auth      | drill:postgres   | pg.drill | drift |
+      | 10:00 | Sustenaut/auth      | drill:postgres   | pg.drill | drift |
+      | 09:30 | Sustenaut/estimate  | drill:postgres   | pg.drill | drift |
+      | 10:00 | Sustenaut/estimate  | drill:postgres   | pg.drill | ready |
+      | 10:00 | Sustenaut/auth      | k8s.secret:oidc  | k8s.secret | drift |
+    When the rule "<rule>" runs at 10:30
+    Then the result is:
+      | subject   | state | found_at |
+      | <subject> | drift | 10:00    |
+
+    Examples:
+      | rule       | subject                             |
+      | drill_due  | Sustenaut/auth/auth/drill:postgres  |
+      | need_drift | Sustenaut/auth/auth/k8s.secret:oidc |
 
   Scenario: A state repository whose fleet runs the engine has not looked at for 120 minutes is silent
     Given the convergence engine said of its fleet runs

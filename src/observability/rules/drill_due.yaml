@@ -1,0 +1,29 @@
+id: drill_due
+version: 1
+severity: warning
+title: "The backup of {repository} isn't known to be good"
+summary: A drill of a service's backup failed and none has passed since, or none has passed for longer than its declaration allows.
+about: need
+restore: "Open the service under Health, read why the last try failed, and try the backup again. A drill that passes ends this."
+# The engine says `drift` for as long as either is so, on every walk (its drills.py), so the
+# newest walk is the answer. A day, so that it ends by itself once a declaration is taken out.
+lookback_minutes: 1440
+query: |
+  WITH walks AS (
+    SELECT
+      *,
+      ROW_NUMBER() OVER (PARTITION BY repository, unit, need ORDER BY walk_started_at DESC) AS newest
+    FROM {{fact:need_states}}
+    WHERE type = 'pg.drill'
+  )
+  SELECT
+    CONCAT(repository, '/', unit, '/', need) AS subject,
+    repository,
+    unit,
+    need,
+    state,
+    walk_started_at AS found_at,
+    'https://console.sustenaut.eu/health' AS page
+  FROM walks
+  WHERE newest = 1
+    AND state = 'drift'
