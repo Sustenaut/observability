@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.14.0 is released as v0.14.0 from commit 6feed92cdef30b8cc82ea00d4ac3175ba9826e48.",
+      "content": "observability 0.14.1 is released as v0.14.1 from commit 4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.14.0",
+            "0.14.1",
             "",
             "",
-            "v0.14.0",
-            "6feed92cdef30b8cc82ea00d4ac3175ba9826e48"
+            "v0.14.1",
+            "4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743"
           ]
         ]
       },
-      "scope": "the published release v0.14.0 of observability",
+      "scope": "the published release v0.14.1 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "6feed92cdef30b8cc82ea00d4ac3175ba9826e48"
+          "revision": "4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.14.0 was released on 2026-12-29 from commit 6feed92cdef30b8cc82ea00d4ac3175ba9826e48 with these changes.",
+      "content": "observability 0.14.1 was released on 2026-12-29 from commit 4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743 with these changes.",
       "data": {
         "columns": [
           {
@@ -58,28 +58,24 @@
         "rows": [
           [
             "added",
-            "The evaluator says when the rules last ran and which could not, in storage's tenant `observability` (head `evaluated`), and a rule that goes on failing is a signal, `rule_failing`. Each rule file says what its subjects are (`about`) and what brings one back (`restore`)"
-          ],
-          [
-            "changed",
-            "Move to the latest pub* releases"
+            "The page's pod answers the console's Health pages at `/console/health`: what is wrong now by service, what brings it back, and whether that can be known. It reads who asks from the console's token alone, and the services from the new variable `OBSERVABILITY_SERVICES`. A rule about a fleet run or the watching names its `service`, and every rule has a `title`, what is wrong in a few words"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.14.0 of observability",
+      "scope": "the published release v0.14.1 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "6feed92cdef30b8cc82ea00d4ac3175ba9826e48"
+          "revision": "4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743"
         }
       ]
     },
     "security": {
       "class": "archival",
-      "content": "observability 0.14.0 passed these security checks before release on 2026-12-29.",
+      "content": "observability 0.14.1 passed these security checks before release on 2026-12-29.",
       "data": {
         "columns": [
           {
@@ -111,39 +107,39 @@
             "approval",
             "",
             "",
-            "https://github.com/Sustenaut/release-controlplane/actions/runs/52443133826"
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/52460501819"
           ],
           [
             "approval",
             "approved_plan",
             "",
             "",
-            "816feae4844e0975a10a43929d99515eef714181760fd526fb2e77afdc4b24d5"
+            "f231458d9b934cd4cae04728106a7f05e320a0474020aa7e1610f91017a2bc49"
           ],
           [
             "approval",
             "approved_sha",
             "",
             "",
-            "6feed92cdef30b8cc82ea00d4ac3175ba9826e48"
+            "4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743"
           ],
           [
             "approval",
             "cut_sha",
             "",
             "",
-            "6feed92cdef30b8cc82ea00d4ac3175ba9826e48"
+            "4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.14.0 of observability",
+      "scope": "the published release v0.14.1 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "6feed92cdef30b8cc82ea00d4ac3175ba9826e48"
+          "revision": "4dc2dd009ff4671b62f88cbaaa7c63e7ee0a9743"
         }
       ]
     }
