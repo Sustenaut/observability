@@ -62,8 +62,10 @@ jobs:
   # there while the service is held.
   uptime:
     needs: deploy
+    # Written out: GitHub's own success() would look at the deploy's jobs too, and going back
+    # skips two of them, a merge one.
     if: >-
-      vars.UPTIME_CLOUD_RUN != '' && vars.UPTIME_TARGETS != ''
+      !cancelled() && needs.deploy.result == 'success' && vars.UPTIME_CLOUD_RUN != '' && vars.UPTIME_TARGETS != ''
       && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success'
       && github.event.workflow_run.event == 'push'
       && github.event.workflow_run.head_branch == github.event.repository.default_branch))

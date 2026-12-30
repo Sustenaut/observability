@@ -37,6 +37,7 @@
     {
       "plugin": "github.repo-ops",
       "paths": [
+        ".github/workflows/deploy.yml",
         ".github/workflows/wheel.yml"
       ],
       "mode": "required"
