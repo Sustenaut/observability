@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.14.3 is released as v0.14.3 from commit 7d3173f33bc63b59870686a327aeed27a8b0f7dd.",
+      "content": "observability 0.15.0 is released as v0.15.0 from commit a4e8ef9e3c0e489bb3cb606d59538085ee53e08f.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.14.3",
+            "0.15.0",
             "",
             "",
-            "v0.14.3",
-            "7d3173f33bc63b59870686a327aeed27a8b0f7dd"
+            "v0.15.0",
+            "a4e8ef9e3c0e489bb3cb606d59538085ee53e08f"
           ]
         ]
       },
-      "scope": "the published release v0.14.3 of observability",
+      "scope": "the published release v0.15.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "7d3173f33bc63b59870686a327aeed27a8b0f7dd"
+          "revision": "a4e8ef9e3c0e489bb3cb606d59538085ee53e08f"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.14.3 was released on 2026-12-29 from commit 7d3173f33bc63b59870686a327aeed27a8b0f7dd with these changes.",
+      "content": "observability 0.15.0 was released on 2026-12-30 from commit a4e8ef9e3c0e489bb3cb606d59538085ee53e08f with these changes.",
       "data": {
         "columns": [
           {
@@ -58,24 +58,32 @@
         "rows": [
           [
             "added",
-            "What the console is told of a signal says whether Slack was told of its start and its end, from what the notifier keeps, and whether Cloud Monitoring pages a phone for it"
+            "Rule drill_due (warning): a service's backup whose last drill failed, or that none has passed for too long, from the state pg.drill the convergence engine sends with each walk; need_drift leaves that state out"
+          ],
+          [
+            "added",
+            "/console/health/slas gives how soon each service is expected back, from OBSERVABILITY_SERVICES' recovery_seconds, and says of each outage whether it met that time, missed it, or can't be told"
+          ],
+          [
+            "changed",
+            "Move to the latest pub* releases"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.14.3 of observability",
+      "scope": "the published release v0.15.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "7d3173f33bc63b59870686a327aeed27a8b0f7dd"
+          "revision": "a4e8ef9e3c0e489bb3cb606d59538085ee53e08f"
         }
       ]
     },
     "security": {
       "class": "archival",
-      "content": "observability 0.14.3 passed these security checks before release on 2026-12-29.",
+      "content": "observability 0.15.0 passed these security checks before release on 2026-12-30.",
       "data": {
         "columns": [
           {
@@ -107,44 +115,44 @@
             "approval",
             "",
             "",
-            "https://github.com/Sustenaut/release-controlplane/actions/runs/52498436619"
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/52695262994"
           ],
           [
             "approval",
             "approved_plan",
             "",
             "",
-            "1749c45e3a530ce1ab7739b58808e30be45885a12574c080054f943d4090ee62"
+            "8935d8802b2a67dfa882d916171863c53bddb2295b7210f02ffd8450d82ffc1b"
           ],
           [
             "approval",
             "approved_sha",
             "",
             "",
-            "7d3173f33bc63b59870686a327aeed27a8b0f7dd"
+            "a4e8ef9e3c0e489bb3cb606d59538085ee53e08f"
           ],
           [
             "approval",
             "cut_sha",
             "",
             "",
-            "7d3173f33bc63b59870686a327aeed27a8b0f7dd"
+            "a4e8ef9e3c0e489bb3cb606d59538085ee53e08f"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.14.3 of observability",
+      "scope": "the published release v0.15.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "7d3173f33bc63b59870686a327aeed27a8b0f7dd"
+          "revision": "a4e8ef9e3c0e489bb3cb606d59538085ee53e08f"
         }
       ]
     }
   },
-  "created": "2026-12-29T00:00:00Z",
+  "created": "2026-12-30T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",

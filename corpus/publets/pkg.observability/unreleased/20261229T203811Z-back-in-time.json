@@ -1,4 +1,0 @@
-{
-  "category": "added",
-  "change": "/console/health/slas gives how soon each service is expected back, from OBSERVABILITY_SERVICES' recovery_seconds, and says of each outage whether it met that time, missed it, or can't be told"
-}

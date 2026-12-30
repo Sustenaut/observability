@@ -1,4 +1,0 @@
-{
-  "category": "added",
-  "change": "Rule drill_due (warning): a service's backup whose last drill failed, or that none has passed for too long, from the state pg.drill the convergence engine sends with each walk; need_drift leaves that state out"
-}
