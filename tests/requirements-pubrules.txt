@@ -15,5 +15,5 @@ hypothesis==6.170.5
 pubtestrules>=0.4.0
 pubrules==0.81.0
 # deploy.providers' packages, whose need types `pubrules sync --check` reads:
-pubdeploy @ https://github.com/Sustenaut/pubdeploy/releases/download/v0.20.6/pubdeploy-0.20.6-py3-none-any.whl#sha256=f8ab0267c8f0f17356e44bd6e0a43a7db222caf886b255408a5616ba91840156
+pubdeploy @ https://github.com/Sustenaut/pubdeploy/releases/download/v0.21.0/pubdeploy-0.21.0-py3-none-any.whl#sha256=da4512830125d727a3e91443bf893d00e1a511099b82cd80a972fa427f9f06a2
 pubsec @ https://github.com/Sustenaut/pubsec/releases/download/v0.9.1/pubsec-0.9.1-py3-none-any.whl#sha256=c299a472994c285224ad76cbd9a9e0ab6ded48e9e95a6b982d0c4059354b08c7

@@ -17,18 +17,24 @@ on:
   # ready job also waits for the integrations check on that commit.
   workflow_run: { workflows: [ci], types: [completed], branches: [main] }
   workflow_dispatch:
+    inputs:
+      commit: { description: "Go back to this commit (all 40 characters), which ran before. Merges are not deployed from then on.", type: string, default: '' }
+      end_hold: { description: Deploy main again after going back, type: boolean, default: false }
 
 permissions:
   actions: read
   contents: read
+  deployments: write
   packages: write
 
 jobs:
   deploy:
-    uses: Sustenaut/pubdeploy/.github/workflows/k8s-deploy.yml@0382849530de0d7f15745bcf9e4bc41c4a68fd49 # v0.20.6
+    uses: Sustenaut/pubdeploy/.github/workflows/k8s-deploy.yml@05396575e24d9b3ef67a08635c22cf5584ab945c # v0.21.0
     with:
       image: ghcr.io/sustenaut/observability
       deploys: k8s observability DEPLOY_OBSERVABILITY
+      commit: ${{ inputs.commit || '' }}
+      end-hold: ${{ inputs.end_hold || false }}
       # It starts as its own user, holds its rules and its dependencies (the page's
       # included), and refuses to evaluate without its settings.
       check: |
@@ -51,7 +57,9 @@ jobs:
   # deploys as observability-uptime-deploy through the GitHub pool, which only main
   # may ask, once UPTIME_CLOUD_RUN (terraform output -raw uptime_cloud_run there) and
   # UPTIME_TARGETS are set; the job runs whatever it last got until then. It runs for the
-  # commits the deploy built, so never for one whose CI did not pass.
+  # commits the deploy built, so never for one whose CI did not pass. Its version is the one
+  # the server's newest deployment record names, so it goes back with the service, and stays
+  # there while the service is held.
   uptime:
     needs: deploy
     if: >-
@@ -63,6 +71,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      deployments: read
       id-token: write
     concurrency:
       group: uptime-cloud-run
@@ -70,9 +79,21 @@ jobs:
     env:
       CLOUD_RUN: ${{ vars.UPTIME_CLOUD_RUN }}
     steps:
+      - name: which version the server got
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          # No record: the server's deploy is off, and the image just built is the version.
+          found=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=main&task=deploy:observability&per_page=1" \
+            --jq '.[0].payload.commit // empty')
+          sha=${found:-$SHA}
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::'$sha' is not a commit"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ steps.version.outputs.sha }}
           persist-credentials: false
       - name: where the job is
         id: where
@@ -93,7 +114,7 @@ jobs:
           JOB: ${{ steps.where.outputs.job }}
           IMAGE: ${{ steps.where.outputs.image }}
           TABLE: ${{ steps.where.outputs.table }}
-          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          SHA: ${{ steps.version.outputs.sha }}
           UPTIME_TARGETS: ${{ vars.UPTIME_TARGETS }}
         run: |
           # The settings as a file, since the targets are JSON with commas in it. They

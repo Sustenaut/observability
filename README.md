@@ -135,8 +135,8 @@ the notifier run on the server the probe watches, Google's own alert is the back
 while it is down: two failed runs in ten minutes, or none for half an hour, emails the
 team (shared-infra's `infra/uptime.tf`).
 
-`deploy.yml`'s `uptime` job sets the job's image (the one just built, through
-shared-infra's `ghcr` remote repository, as Cloud Run pulls only from Artifact Registry),
+`deploy.yml`'s `uptime` job sets the job's image (the version the service's newest deployment
+names, so it goes back with the service, through shared-infra's `ghcr` remote repository, as Cloud Run pulls only from Artifact Registry),
 its command and its settings, `UPTIME_TARGETS` and `UPTIME_TABLE`, as
 `observability-uptime-deploy` through the GitHub Workload Identity pool, which only main
 may ask. It needs the repository variable `UPTIME_CLOUD_RUN`, the JSON
@@ -569,6 +569,11 @@ CronJob in `k8s/evaluator.yaml`: every two minutes, one run at a time, each stop
 if it overruns. It is the service account `evaluator`, which is the principal storage's
 `signals` tenant lets write (`k8s:observability/evaluator`), with a projected token
 for storage and no Kubernetes API token.
+
+To go back to a version that ran before, start `deploy.yml` by hand with `commit`, all 40
+characters of it. Its image is kept, so nothing is built. The versions there are to go back
+to are the [deployments](https://github.com/Sustenaut/observability/deployments/main) that succeeded. From
+then on merges are not deployed, until someone starts `deploy.yml` with `end_hold`.
 
 `.github/workflows/deploy.yml` builds the image (`Dockerfile`, from the hash-locked
 `evaluator-requirements.lock`) on each merge to main and applies `k8s/` with pubrules's
