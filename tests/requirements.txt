@@ -1,7 +1,7 @@
 # The functional suite's direct dependencies. Exact pins only; the resolved
 # set with hashes lives in requirements.lock. Regenerate it with `pubrules lock`.
 # The steps and plugin the suite runs with; the nightly moves the pin.
-pubtestrules==0.9.1
+pubtestrules==0.9.2
 -r requirements-pubrules.txt
 # `make functional` measures the suite, the `observability` processes it starts included.
 coverage==7.16.2
@@ -23,4 +23,4 @@ httpx==0.28.1
 # pubsec offers the deploy block's need types (gcp.service-account-key, bitwarden.*,
 # k8s.secret...), so `pubrules sync --check` needs it beside pubrules: the same wheel
 # as pubrules.json's deploy.providers.
-pubsec @ https://github.com/Sustenaut/pubsec/releases/download/v0.9.1/pubsec-0.9.1-py3-none-any.whl#sha256=c299a472994c285224ad76cbd9a9e0ab6ded48e9e95a6b982d0c4059354b08c7
+pubsec @ https://github.com/Sustenaut/pubsec/releases/download/v0.10.0/pubsec-0.10.0-py3-none-any.whl#sha256=622f93e605b88d0851d271941de9ea5fcc650793e5c3ec3f06ed5b8424ab6bfe
