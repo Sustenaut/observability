@@ -466,10 +466,11 @@ Feature: Rules over the facts
     Then the result is empty
 
     Examples:
-      | what              | first | then  | minutes | rule        |
-      | young             | drift | drift | 120     | deploy_held |
-      | over              | drift | ready | 10      | deploy_held |
-      | another rule's    | drift | drift | 10      | need_drift  |
+      | what           | first   | then    | minutes | rule        |
+      | not known      | unknown | unknown | 10      | deploy_held |
+      | young          | drift   | drift   | 120     | deploy_held |
+      | over           | drift   | ready   | 10      | deploy_held |
+      | another rule's | drift   | drift   | 10      | need_drift  |
 
   Scenario: A state repository whose fleet runs the engine has not looked at for 120 minutes is silent
     Given the convergence engine said of its fleet runs
