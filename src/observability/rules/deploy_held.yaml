@@ -6,9 +6,10 @@ summary: A service that went back to an earlier version has been held there for 
 about: repository
 restore: "Once main is mended, start Deploy main again under Jobs. That ends the hold, and this."
 # The engine says `drift` on every walk while a unit is held, and `ready` while it isn't (its
-# repojobs.py), with the version it is held at as the name. A hold began with the first `drift`
+# repositories.py), with the version it is held at as the name. A hold began with the first `drift`
 # after the last `ready`. Going back further meanwhile is the same hold. It looks back a week, so
-# a hold of weeks stays one signal, and one no walk of the last day speaks of has ended.
+# a hold of weeks stays one signal (its `held_since` then moves on with the week), and one no walk
+# of the last day speaks of has ended.
 params:
   held_minutes: 1440
 lookback_minutes: 10080
@@ -33,7 +34,8 @@ query: |
     'https://console.sustenaut.eu/jobs?tab=start&job=repository.deploy-main' AS page
   FROM walks
   LEFT JOIN last_ready USING (repository, unit, need)
-  WHERE last_ready.ready_at IS NULL OR walks.walk_started_at > last_ready.ready_at
+  WHERE walks.state = 'drift'
+    AND (last_ready.ready_at IS NULL OR walks.walk_started_at > last_ready.ready_at)
   GROUP BY walks.repository, walks.unit
   HAVING MIN(walks.walk_started_at) < TIMESTAMP_SUB({{now}}, INTERVAL CAST({{param:held_minutes}} * 60 AS INT64) SECOND)
     AND MAX(walks.walk_started_at) > TIMESTAMP_SUB({{now}}, INTERVAL 1 DAY)
