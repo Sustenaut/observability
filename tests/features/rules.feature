@@ -379,6 +379,7 @@ Feature: Rules over the facts
       | cold_start_share     |
       | need_drift           |
       | drill_due            |
+      | deploy_held          |
       | fleet_run_silent     |
       | fleet_run_unstarted  |
       | pubrules_drift         |
@@ -439,6 +440,36 @@ Feature: Rules over the facts
       | rule       | subject                             |
       | drill_due  | Sustenaut/auth/auth/drill:postgres  |
       | need_drift | Sustenaut/auth/auth/k8s.secret:oidc |
+
+  Scenario: A service held at an earlier version for longer than held_minutes is told, by when it went back first
+    Given the convergence engine's walks found
+      | walk  | repository        | need        | type        | state | name    |
+      | 09:00 | Sustenaut/shop    | hold:deploy | deploy.hold | ready |         |
+      | 09:30 | Sustenaut/shop    | hold:deploy | deploy.hold | drift | ccccccc |
+      | 10:00 | Sustenaut/shop    | hold:deploy | deploy.hold | drift | bbbbbbb |
+      | 10:30 | Sustenaut/shop    | hold:deploy | deploy.hold | drift | bbbbbbb |
+      | 09:00 | Sustenaut/till    | hold:deploy | deploy.hold | drift | aaaaaaa |
+      | 10:30 | Sustenaut/till    | hold:deploy | deploy.hold | ready |         |
+    And the thresholds are "{version: 2, rules: {deploy_held: {held_minutes: 60}}}"
+    When the rule "deploy_held" runs at 10:31
+    Then the result is:
+      | subject             | version | held_since |
+      | Sustenaut/shop/shop | bbbbbbb | 09:30      |
+
+  Scenario Outline: A hold that is <what> is not told: <rule>
+    Given the convergence engine's walks found
+      | walk  | repository     | need        | type        | state   | name    |
+      | 09:00 | Sustenaut/shop | hold:deploy | deploy.hold | <first> | ccccccc |
+      | 10:00 | Sustenaut/shop | hold:deploy | deploy.hold | <then>  | ccccccc |
+    And the thresholds are "{version: 2, rules: {deploy_held: {held_minutes: <minutes>}}}"
+    When the rule "<rule>" runs at 10:15
+    Then the result is empty
+
+    Examples:
+      | what              | first | then  | minutes | rule        |
+      | young             | drift | drift | 120     | deploy_held |
+      | over              | drift | ready | 10      | deploy_held |
+      | another rule's    | drift | drift | 10      | need_drift  |
 
   Scenario: A state repository whose fleet runs the engine has not looked at for 120 minutes is silent
     Given the convergence engine said of its fleet runs
