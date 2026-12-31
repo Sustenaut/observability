@@ -1,0 +1,4 @@
+{
+  "category": "added",
+  "change": "Rule deploy_held (warning): a service that went back to an earlier version and has been held there for longer than a day, from the state deploy.hold the convergence engine sends with each walk; need_drift leaves that state out"
+}

@@ -16,7 +16,7 @@ query: |
       *,
       ROW_NUMBER() OVER (PARTITION BY repository, unit, need ORDER BY walk_started_at DESC) AS newest
     FROM {{fact:need_states}}
-    WHERE type != 'pg.drill'  -- a drill's state, which a heal doesn't change: drill_due says it
+    WHERE type NOT IN ('pg.drill', 'deploy.hold')  -- what a heal doesn't change: drill_due and deploy_held say it
   ),
   last_ready AS (
     SELECT repository, unit, need, MAX(walk_started_at) AS ready_at
