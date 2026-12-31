@@ -1,0 +1,4 @@
+{
+  "category": "fixed",
+  "change": "Rule deploy_held counts only a walk that found the service held; one that could not tell no longer starts a hold or keeps one open"
+}
