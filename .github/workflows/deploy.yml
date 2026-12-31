@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   deploy:
-    uses: Sustenaut/pubdeploy/.github/workflows/k8s-deploy.yml@6fa6f6244040fe5bb99d7c081adcefc24128cac5 # v0.22.0
+    uses: Sustenaut/pubdeploy/.github/workflows/k8s-deploy.yml@1e72f2b9084c23257168e0d215bf19909a9c7f29 # v0.23.0
     with:
       image: ghcr.io/sustenaut/observability
       deploys: k8s observability DEPLOY_OBSERVABILITY
