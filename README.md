@@ -576,9 +576,9 @@ characters of it. Its image is kept, so nothing is built. The versions there are
 to are the [deployments](https://github.com/Sustenaut/observability/deployments/main) that succeeded. From
 then on merges are not deployed, until someone starts `deploy.yml` with `end_hold`.
 
-`.github/workflows/deploy.yml` builds the image (`Dockerfile`, from the hash-locked
-`evaluator-requirements.lock`) on each merge to main and applies `k8s/` with pubrules's
-`k8s-deploy.yml`, once `DEPLOY_OBSERVABILITY` is `on`. Its settings are the
+On each merge to main, `.github/workflows/image.yml` builds the image (`Dockerfile`, from the
+hash-locked `evaluator-requirements.lock`) while CI runs, and then `deploy.yml` takes it and
+applies `k8s/` with pubdeploy's `k8s-deploy.yml`, once `DEPLOY_OBSERVABILITY` is `on`. Its settings are the
 repository variables `OBSERVABILITY_DATASETS` (the call log datasets, comma-separated),
 `OBSERVABILITY_SENDERS` and `OBSERVABILITY_THRESHOLDS` (YAML or JSON, above) and
 `OBSERVABILITY_SERVICES` (JSON, for the console's paths), which

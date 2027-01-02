@@ -1,4 +1,5 @@
-# Builds the evaluator's image once CI passes on a merge to main, and sends k8s/ to
+# Takes the evaluator's image that image.yml built (or builds it, where that failed) once
+# CI passes on a merge to main, and sends k8s/ to
 # the shared k3s server over SSH and the tailnet, with pubrules's k8s-deploy.yml
 # (pubrules's README, "Deploying a service to k3s"), where the deploy key can only run
 # sustenaut-deploy.
@@ -29,7 +30,7 @@ permissions:
 
 jobs:
   deploy:
-    uses: Sustenaut/pubdeploy/.github/workflows/k8s-deploy.yml@ae8f7ed2b532b84c888ea83b48b54af7feab0f0f # v0.23.1
+    uses: Sustenaut/pubdeploy/.github/workflows/k8s-deploy.yml@df057c7e588661a95a56fd6d40acd90864733705 # v0.24.0
     with:
       image: ghcr.io/sustenaut/observability
       deploys: k8s observability DEPLOY_OBSERVABILITY
