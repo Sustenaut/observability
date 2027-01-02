@@ -20,7 +20,7 @@ dependencies = []
 # signal files).
 evaluator = [
   "pyyaml",
-  "pubint[github-app,storage-sink,team-realm] @ https://github.com/Sustenaut/integrations/releases/download/v0.30.0/pubint-0.30.0-py3-none-any.whl#sha256=7fdcff0bda91a0fbcb436dda55517f8cddf51ec85701d1f95cd2836709421435",
+  "pubint[github-app,storage-sink,team-realm] @ https://github.com/Sustenaut/integrations/releases/download/v0.30.1/pubint-0.30.1-py3-none-any.whl#sha256=5c5584b55433605775be097972e7b42edef7640f37c5a8dcd7c676f90889b73e",
 ]
 # The trends page, served behind the team sign-in: a web app over the evaluator's reads.
 page = ["fastapi", "uvicorn"]
