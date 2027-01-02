@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.16.0 is released as v0.16.0 from commit f20b65e111becafbecd0af33e4b0f8ff0d9f4981.",
+      "content": "observability 0.16.1 is released as v0.16.1 from commit 7c3deee8b11c631db1e1c5aa4b4abe12d97b725b.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.16.0",
+            "0.16.1",
             "",
             "",
-            "v0.16.0",
-            "f20b65e111becafbecd0af33e4b0f8ff0d9f4981"
+            "v0.16.1",
+            "7c3deee8b11c631db1e1c5aa4b4abe12d97b725b"
           ]
         ]
       },
-      "scope": "the published release v0.16.0 of observability",
+      "scope": "the published release v0.16.1 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "f20b65e111becafbecd0af33e4b0f8ff0d9f4981"
+          "revision": "7c3deee8b11c631db1e1c5aa4b4abe12d97b725b"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.16.0 was released on 2027-01-02 from commit f20b65e111becafbecd0af33e4b0f8ff0d9f4981 with these changes.",
+      "content": "observability 0.16.1 was released on 2027-01-02 from commit 7c3deee8b11c631db1e1c5aa4b4abe12d97b725b with these changes.",
       "data": {
         "columns": [
           {
@@ -57,25 +57,25 @@
         ],
         "rows": [
           [
-            "changed",
-            "Move to the latest pub* releases"
+            "fixed",
+            "The node probe stops when it is told to, after the pass under way: each deploy waited 30 seconds for the old one to be killed"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.16.0 of observability",
+      "scope": "the published release v0.16.1 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "f20b65e111becafbecd0af33e4b0f8ff0d9f4981"
+          "revision": "7c3deee8b11c631db1e1c5aa4b4abe12d97b725b"
         }
       ]
     },
     "security": {
       "class": "archival",
-      "content": "observability 0.16.0 passed these security checks before release on 2027-01-02.",
+      "content": "observability 0.16.1 passed these security checks before release on 2027-01-02.",
       "data": {
         "columns": [
           {
@@ -107,39 +107,39 @@
             "approval",
             "",
             "",
-            "https://github.com/Sustenaut/release-controlplane/actions/runs/53244156768"
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/53255385816"
           ],
           [
             "approval",
             "approved_plan",
             "",
             "",
-            "04524e155ec0d464bfd5c8a87e370f3893b66acc7ea432ad296cb7ed7deaa5e6"
+            "bba81796fd2b10f2cd681e3805e9c26d4013b910217f421f373ed628330c75bb"
           ],
           [
             "approval",
             "approved_sha",
             "",
             "",
-            "f20b65e111becafbecd0af33e4b0f8ff0d9f4981"
+            "7c3deee8b11c631db1e1c5aa4b4abe12d97b725b"
           ],
           [
             "approval",
             "cut_sha",
             "",
             "",
-            "f20b65e111becafbecd0af33e4b0f8ff0d9f4981"
+            "7c3deee8b11c631db1e1c5aa4b4abe12d97b725b"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.16.0 of observability",
+      "scope": "the published release v0.16.1 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "f20b65e111becafbecd0af33e4b0f8ff0d9f4981"
+          "revision": "7c3deee8b11c631db1e1c5aa4b4abe12d97b725b"
         }
       ]
     }
