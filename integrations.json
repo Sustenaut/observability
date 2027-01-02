@@ -96,6 +96,7 @@
       "plugin": "storage.api",
       "paths": [
         ".github/workflows/deploy.yml",
+        ".github/workflows/image.yml",
         "src/observability/cli.py",
         "src/observability/page/main.py",
         "src/observability/store.py",
