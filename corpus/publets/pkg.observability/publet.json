@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "observability 0.15.1 is released as v0.15.1 from commit ac037b0f649bd8ed9fe5ba42e115a5ee141cad8e.",
+      "content": "observability 0.16.0 is released as v0.16.0 from commit f20b65e111becafbecd0af33e4b0f8ff0d9f4981.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "observability",
-            "0.15.1",
+            "0.16.0",
             "",
             "",
-            "v0.15.1",
-            "ac037b0f649bd8ed9fe5ba42e115a5ee141cad8e"
+            "v0.16.0",
+            "f20b65e111becafbecd0af33e4b0f8ff0d9f4981"
           ]
         ]
       },
-      "scope": "the published release v0.15.1 of observability",
+      "scope": "the published release v0.16.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "ac037b0f649bd8ed9fe5ba42e115a5ee141cad8e"
+          "revision": "f20b65e111becafbecd0af33e4b0f8ff0d9f4981"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "observability 0.15.1 was released on 2026-12-31 from commit ac037b0f649bd8ed9fe5ba42e115a5ee141cad8e with these changes.",
+      "content": "observability 0.16.0 was released on 2027-01-02 from commit f20b65e111becafbecd0af33e4b0f8ff0d9f4981 with these changes.",
       "data": {
         "columns": [
           {
@@ -57,29 +57,25 @@
         ],
         "rows": [
           [
-            "added",
-            "Rule deploy_held (warning): a service that went back to an earlier version and has been held there for longer than a day, from the state deploy.hold the convergence engine sends with each walk; need_drift leaves that state out"
-          ],
-          [
-            "fixed",
-            "Rule deploy_held counts only a walk that found the service held; one that could not tell no longer starts a hold or keeps one open"
+            "changed",
+            "Move to the latest pub* releases"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.15.1 of observability",
+      "scope": "the published release v0.16.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "ac037b0f649bd8ed9fe5ba42e115a5ee141cad8e"
+          "revision": "f20b65e111becafbecd0af33e4b0f8ff0d9f4981"
         }
       ]
     },
     "security": {
       "class": "archival",
-      "content": "observability 0.15.1 passed these security checks before release on 2026-12-31.",
+      "content": "observability 0.16.0 passed these security checks before release on 2027-01-02.",
       "data": {
         "columns": [
           {
@@ -111,44 +107,44 @@
             "approval",
             "",
             "",
-            "https://github.com/Sustenaut/release-controlplane/actions/runs/52941518800"
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/53244156768"
           ],
           [
             "approval",
             "approved_plan",
             "",
             "",
-            "eaf6ac453093974cdf875e29894a85b8892923e5fa1fa0d44339dd86f8fa8693"
+            "04524e155ec0d464bfd5c8a87e370f3893b66acc7ea432ad296cb7ed7deaa5e6"
           ],
           [
             "approval",
             "approved_sha",
             "",
             "",
-            "ac037b0f649bd8ed9fe5ba42e115a5ee141cad8e"
+            "f20b65e111becafbecd0af33e4b0f8ff0d9f4981"
           ],
           [
             "approval",
             "cut_sha",
             "",
             "",
-            "ac037b0f649bd8ed9fe5ba42e115a5ee141cad8e"
+            "f20b65e111becafbecd0af33e4b0f8ff0d9f4981"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.15.1 of observability",
+      "scope": "the published release v0.16.0 of observability",
       "sources": [
         {
           "ref": "observability",
-          "revision": "ac037b0f649bd8ed9fe5ba42e115a5ee141cad8e"
+          "revision": "f20b65e111becafbecd0af33e4b0f8ff0d9f4981"
         }
       ]
     }
   },
-  "created": "2026-12-31T00:00:00Z",
+  "created": "2027-01-02T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",
