@@ -2,6 +2,7 @@
 # the review job leaves these out of its license check, and no other.
 pkg:githubactions/Sustenaut/integrations/.github/workflows/scan.yml
 pkg:githubactions/Sustenaut/pubdeploy/.github/workflows/k8s-deploy.yml
+pkg:githubactions/Sustenaut/pubdeploy/.github/workflows/k8s-image.yml
 pkg:githubactions/Sustenaut/pubrel/.github/workflows/release.yml
 pkg:githubactions/Sustenaut/pubrules/.github/workflows/python-ci.yml
 pkg:githubactions/Sustenaut/pubrules/.github/workflows/service-needs.yml

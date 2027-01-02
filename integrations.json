@@ -27,6 +27,7 @@
       "plugin": "github.ghcr",
       "paths": [
         ".github/workflows/deploy.yml",
+        ".github/workflows/image.yml",
         "k8s/evaluator.yaml",
         "k8s/kustomization.yaml",
         "k8s/node-probe.yaml",

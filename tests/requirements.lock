@@ -644,10 +644,10 @@ parse_type==0.6.6 \
 pluggy==1.7.0 \
     --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec \
     --hash=sha256:d1eaa46ebb595891b860ab086b4d09c8588af65ebd4361b8e8f4bb8920b90ba8
-pubbase==0.3.0 \
-    --hash=sha256:c02e38cbd63b93464e8520414e72b82eeae604a3769d4140c87a0db1c30490c6
-pubdeploy @ https://github.com/Sustenaut/pubdeploy/releases/download/v0.23.1/pubdeploy-0.23.1-py3-none-any.whl \
-    --hash=sha256:cc99b700d5307ad884fe777acbad3db9f182ecc8be5fe42cef484d828f4df110
+pubbase==0.3.1 \
+    --hash=sha256:b2b839aea94a973a22efad064af7a740533484ae1d6a913fe803a243470fd208
+pubdeploy @ https://github.com/Sustenaut/pubdeploy/releases/download/v0.24.0/pubdeploy-0.24.0-py3-none-any.whl \
+    --hash=sha256:a8d0a7b78c85aa5e88e1b68d1784bf17754a7146efe334934516046e8b2c5aec
 pubint @ https://github.com/Sustenaut/integrations/releases/download/v0.30.1/pubint-0.30.1-py3-none-any.whl \
     --hash=sha256:5c5584b55433605775be097972e7b42edef7640f37c5a8dcd7c676f90889b73e
 pubrules==0.86.0 \
