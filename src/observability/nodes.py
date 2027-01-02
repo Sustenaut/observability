@@ -44,8 +44,10 @@ import argparse
 import http.client
 import json
 import os
+import signal
 import socket
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -460,12 +462,18 @@ def main(argv: list[str] | None = None, *, token: Callable[[], str] | None = Non
     except ValueError as error:
         print(f"nodes: {error}", file=sys.stderr)
         return 2
-    while True:
+    if args.once:
+        return one_pass(cfg, args, given, beat_given)
+    # The pod's first process gets no signal it doesn't ask for: without this it is waited for, then killed.
+    # A pass under way ends first, so its checks are recorded with its nodes.
+    stop = threading.Event()
+    signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    while not stop.is_set():
         started = time.monotonic()
-        code = one_pass(cfg, args, given, beat_given)
-        if args.once or code == 2:
-            return code
-        time.sleep(max(0.0, EVERY_SECONDS - (time.monotonic() - started)))
+        if one_pass(cfg, args, given, beat_given) == 2:
+            return 2
+        stop.wait(max(0.0, EVERY_SECONDS - (time.monotonic() - started)))
+    return 0
 
 
 if __name__ == "__main__":

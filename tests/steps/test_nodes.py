@@ -7,15 +7,18 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import socketserver
 import tempfile
 import threading
+import time
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
+from observability import nodes
 from observability.nodes import HEARTBEAT
 from pubtest.steps.fakes import fake
-from pytest_bdd import given, parsers, scenarios, then
+from pytest_bdd import given, parsers, scenarios, then, when
 
 scenarios("../features/nodes.feature")
 
@@ -166,3 +169,25 @@ def heartbeats(ctx, datatable: list[list[str]]) -> None:
     got = [{"project": s["metric"]["labels"]["project"], "sender": s["metric"]["labels"]["sender"]} for s in series]
     columns, *wanted = datatable
     assert got == [dict(zip(columns, row)) for row in wanted], got
+
+
+@when("the node probe runs on, and is told to stop during its first pass")
+def told_to_stop(ctx, monkeypatch) -> None:
+    one_pass, before = nodes.one_pass, signal.getsignal(signal.SIGTERM)
+
+    def passes(*args) -> int:
+        os.kill(os.getpid(), signal.SIGTERM)
+        return one_pass(*args)
+    monkeypatch.setattr(nodes, "one_pass", passes)
+    started = time.monotonic()
+    try:
+        ctx.code = nodes.main(["--timeout", "1"], token=lambda: "ya29.test")
+    finally:
+        signal.signal(signal.SIGTERM, before)
+    ctx.took = time.monotonic() - started
+
+
+@then("it went within 5 seconds, its pass recorded")
+def went(ctx) -> None:
+    assert ctx.code == 0 and ctx.took < 5, (ctx.code, ctx.took)
+    assert len(sent(ctx, "node_probes")) == 3

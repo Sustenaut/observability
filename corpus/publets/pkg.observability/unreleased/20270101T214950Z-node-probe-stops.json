@@ -1,0 +1,4 @@
+{
+  "category": "fixed",
+  "change": "The node probe stops when it is told to, after the pass under way: each deploy waited 30 seconds for the old one to be killed"
+}

@@ -120,3 +120,9 @@ Feature: The node probe
       | {}                                     |
       | {"tags": {"tag:schryer-eu": "x"}}      |
       | {"tags": {"a": "b"}, "stamps": [{"name": "b"}]} |
+
+  Scenario: Told to stop, it ends its pass and goes at once
+    Given "photos" Netdata answers with the hand-written "netdata-photos" and no alarm
+    And "viewer-un65u" Netdata answers with the hand-written "netdata-viewer" and no alarm
+    When the node probe runs on, and is told to stop during its first pass
+    Then it went within 5 seconds, its pass recorded
